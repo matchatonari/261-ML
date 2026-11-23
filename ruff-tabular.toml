@@ -1,0 +1,9 @@
+target-version = "py312"
+line-length = 100
+include = ["modules/tabular_*.py", "check_tabular.py", "build_tabular_notebook.py"]
+
+[lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[lint.per-file-ignores]
+"modules/tabular_experiments.py" = ["E402"]

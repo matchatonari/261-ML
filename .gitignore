@@ -219,3 +219,17 @@ __marimo__/
 
 # Runtime
 features/
+# Tabular runtime and generated bundles
+data/tabular/
+.tabular-verification/
+bai1_source.zip
+bai1_outputs.zip
+Bai1_NopBai.zip
+reports/tabular/preview_*.png
+modules/tabular_pipeline.original.txt
+
+# Required tabular feature deliverables
+!features/
+features/*
+!features/tabular/
+!features/tabular/**
