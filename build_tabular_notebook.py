@@ -1,4 +1,4 @@
-"""Build the readable notebook and its matching Colab source bundle."""
+"""Tạo lại Notebook Bài 1 (01_tabular.ipynb) và gói mã nguồn đi kèm để chạy độc lập trên Colab."""
 
 import base64
 import hashlib
@@ -11,34 +11,24 @@ ROOT = Path(__file__).resolve().parent
 nb = nbf.v4.new_notebook()
 md = nbf.v4.new_markdown_cell
 code = nbf.v4.new_code_cell
+
 nb.cells = [
-    md("""# Bài 1 · Dự đoán khách hàng rời bỏ
+    md("""# Bài 1 · Học máy với dữ liệu dạng bảng (E-commerce Customer Churn)
 
-**Cách chạy:** chạy lần lượt các bước 1–6. CPU là đủ.
+**Hướng dẫn chạy trên Google Colab:** chọn **Runtime → Run all** (chỉ cần CPU).
+Notebook sẽ tự động chuẩn bị các module Python trong `modules/`, cài thư viện cần thiết, tải dữ liệu công khai từ Kaggle và xuất toàn bộ biểu đồ, bảng số liệu cùng đặc trưng `.npy` (không cần mount Google Drive).
 
-Notebook là phần trình bày; các file Python trong `modules/` chứa phần xử lý.
-Trên Colab, chọn **Runtime → Run all**. Notebook tự chuẩn bị mã nguồn, cài thư viện
-và tải dữ liệu công khai; không cần upload dữ liệu hoặc ZIP mã nguồn.
-Không cần đăng nhập GitHub hay mount Drive.
-
-| Bước | Nội dung |
+| Bước | Nội dung thực hiện |
 |---|---|
-| 1 | Nạp mã nguồn và thư viện |
-| 2 | Xem dữ liệu và kiểm tra làm sạch |
-| 3 | Huấn luyện, so sánh 9 cấu hình |
-| 4 | Xem biểu đồ EDA |
-| 5 | Đọc kết quả đánh giá |
-| 6 | Xuất PDF và tải kết quả |
-
-**Trước khi nộp:** bổ sung thông tin nhóm, GVHD và đóng góp thực tế.
+| 1 | Khởi tạo môi trường và nạp module |
+| 2 | Tải dữ liệu và kiểm tra kết quả làm sạch |
+| 3 | Chạy Pipeline thực nghiệm (10 cấu hình CV + đánh giá Test) |
+| 4 | Phân tích khám phá dữ liệu (EDA) |
+| 5 | So sánh kết quả các mô hình và mức độ quan trọng của biến |
+| 6 | Đóng gói hình ảnh, số liệu CSV và đặc trưng `.npy` |
 """),
-    md("""## 1 · Nạp mã nguồn
-**Colab:** chọn **Runtime → Run all**, dùng CPU. Mã nguồn đi kèm notebook được
-khôi phục tự động vào `bai1_tabular/modules`; dữ liệu tải trực tiếp từ Kaggle.
-Cell thiết lập được thu gọn để tập trung vào bài làm.
-
-**Local:** cài `requirements-tabular.txt` trước. Trong repo, notebook dùng các module
-hiện tại; khi chạy riêng, notebook tự khôi phục mã nguồn đi kèm.
+    md("""## 1 · Khởi tạo môi trường và nạp mã nguồn
+Khi mở riêng trên Google Colab, ô mã dưới đây tự khôi phục thư mục `modules/` và cài đặt `requirements-tabular.txt`. Khi mở trực tiếp trong thư mục dự án trên máy cá nhân, notebook sử dụng thẳng các file trong `modules/`.
 """),
     code("""import base64
 import hashlib
@@ -54,92 +44,76 @@ try:
 except ImportError:
     IN_COLAB = False
 
-ROOT = Path('/content/bai1_tabular') if IN_COLAB else Path.cwd()
-if ROOT.name == 'notebooks':
+ROOT = Path("/content/bai1_tabular") if IN_COLAB else Path.cwd()
+if ROOT.name == "notebooks":
     ROOT = ROOT.parent
-if IN_COLAB or not (ROOT / 'modules/tabular_view.py').exists():
-    payload = base64.b64decode('__SOURCE_BUNDLE__')
-    if hashlib.sha256(payload).hexdigest() != '__SOURCE_SHA256__':
-        raise ValueError('Mã nguồn đi kèm bị thay đổi. Hãy tải lại notebook.')
+
+if IN_COLAB or not (ROOT / "modules/tabular_view.py").exists():
+    payload = base64.b64decode("__SOURCE_BUNDLE__")
+    if hashlib.sha256(payload).hexdigest() != "__SOURCE_SHA256__":
+        raise ValueError("Gói mã nguồn đi kèm không khớp checksum. Hãy tạo lại notebook.")
     ROOT.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(io.BytesIO(payload)) as bundle:
         for member in bundle.infolist():
             if not (ROOT / member.filename).resolve().is_relative_to(ROOT.resolve()):
-                raise ValueError('Đường dẫn mã nguồn không hợp lệ.')
+                raise ValueError("Đường dẫn giải nén không hợp lệ.")
         bundle.extractall(ROOT)
-if IN_COLAB:
-    subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q',
-                           '-r', str(ROOT / 'requirements-tabular.txt')])
-sys.path.insert(0, str(ROOT))
-from modules.tabular_view import show_data, show_eda, show_results, export_results
-print('Sẵn sàng. Dữ liệu sẽ được tải tự động từ Kaggle ở bước 2.')
-"""),
-    md("""## 2 · Kiểm tra dữ liệu
-Nguồn công khai: https://www.kaggle.com/datasets/ankitverma2010/ecommerce-customer-churn-analysis-and-prediction
 
-Dữ liệu được tải từ Kaggle (hoặc dùng bản ZIP có sẵn). Chuẩn hóa tên danh mục,
-bỏ ID khỏi đầu vào và loại trùng trước khi chia train/test.
-Bảng dưới đây là kiểm tra cấu trúc dữ liệu; EDA chi tiết ở bước 4 dùng tập train.
+if IN_COLAB:
+    subprocess.check_call(
+        [sys.executable, "-m", "pip", "install", "-q", "-r", str(ROOT / "requirements-tabular.txt")]
+    )
+
+sys.path.insert(0, str(ROOT))
+from modules.tabular_view import export_results, show_data, show_eda, show_results
+
+print("Sẵn sàng! Thư mục làm việc:", ROOT)
+"""),
+    md("""## 2 · Tải dữ liệu và kiểm tra làm sạch
+Nguồn dữ liệu công khai: https://www.kaggle.com/datasets/ankitverma2010/ecommerce-customer-churn-analysis-and-prediction
+
+Quy trình làm sạch chuẩn hóa các tên danh mục viết tắt (`Phone -> Mobile Phone`, `CC -> Credit Card`, `COD -> Cash on Delivery`, `Mobile -> Mobile Phone`), loại bỏ cột định danh `CustomerID` khỏi đầu vào và lọc bỏ các dòng trùng lặp trước khi chia tập `train/test`.
 """),
     code("audit = show_data(ROOT)"),
-    md("""## 3 · Huấn luyện và so sánh
-Chạy bước này một lần; có thể mất vài phút. Tiến độ hiển thị tên từng cấu hình.
-
-- Chia train/test 80/20, phân tầng theo nhãn, seed 42.
-- Imputation, scaling, encoding và PCA được học bên trong từng fold.
-- Dùng 3-fold CV chọn mô hình truyền thống theo F1; sau đó so sánh với MLP và Dummy trên test.
-- MLP có hai tầng ẩn (64, 32). Không chỉnh cấu hình bằng kết quả test.
-
-Code: `modules/tabular_experiments.py`. Muốn đổi cấu hình, xem `CONFIGS` trong module này.
+    md("""## 3 · Huấn luyện và so sánh các cấu hình Pipeline
+- Chia `train/test` theo tỷ lệ `80/20` có phân tầng (`stratify`) theo nhãn `Churn` với `seed = 42`.
+- Mọi bước học tham số (`SimpleImputer`, `StandardScaler`/`MinMaxScaler`, `OneHotEncoder`, `PCA`) đều nằm trong `sklearn.pipeline.Pipeline` và chỉ `fit` bên trong phần train của từng fold để chống rò rỉ dữ liệu.
+- Đánh giá 10 cấu hình bằng Stratified 3-Fold Cross-Validation theo chỉ số **F1-score** của lớp rời bỏ, chọn ra mô hình truyền thống tốt nhất rồi đánh giá một lần trên tập `test` cùng `MLP (64, 32)` và `Dummy`.
 """),
     code("""from modules.tabular_experiments import run_tabular_pipeline
-result = run_tabular_pipeline(ROOT / 'data/tabular', ROOT)
-print('Hoàn tất. Mô hình truyền thống được chọn:', result['winner'])"""),
-    md("""## 4 · Khám phá dữ liệu
-Đọc lần lượt: mất cân bằng lớp → dữ liệu thiếu → phân phối biến → tương quan.
-Tương quan không chứng minh quan hệ nhân quả. Các bảng chi tiết nằm trong `reports/tabular/`.
+
+result = run_tabular_pipeline(ROOT / "data/tabular", ROOT)
+print("Hoàn tất! Mô hình truyền thống đạt CV F1 cao nhất:", result["winner"])"""),
+    md("""## 4 · Phân tích khám phá dữ liệu (EDA)
+Các biểu đồ dưới đây được xuất tự động vào `reports/tabular/` để phục vụ trực tiếp cho báo cáo LaTeX của Bài 1.
 """),
     code("show_eda(ROOT)"),
-    md("""## 5 · Đánh giá mô hình
-Ưu tiên F1 và recall của lớp rời bỏ vì dữ liệu lệch lớp. Độ lệch chuẩn CV là độ phân tán giữa fold,
-không phải khoảng tin cậy. MLP chưa dùng class weighting; cấu hình PCA95 đổi cả imputation và PCA.
-
-Sau khi đã chạy bước 3, có thể chạy lại bước 4–5 để xem kết quả mà không huấn luyện lại.
+    md("""## 5 · Kết quả đánh giá mô hình và giải thích đặc trưng
+Do lớp khách hàng rời bỏ chỉ chiếm khoảng `16.6%`, **F1-score**, **Recall** và **Average Precision (AP)** phản ánh chất lượng phát hiện khách rời bỏ sát thực hơn so với `Accuracy` đơn thuần.
 """),
     code("show_results(ROOT)"),
-    md("""## 6 · Xuất và tải bài làm
-Tạo PDF từ kết quả hiện có và đóng gói CSV, biểu đồ, đặc trưng `.npy`.
-File đặc trưng và mã khách hàng giữ cùng thứ tự hàng; phép biến đổi chỉ fit trên train.
+    md("""## 6 · Xuất gói hình ảnh, số liệu và đặc trưng `.npy`
+Đóng gói toàn bộ biểu đồ `.png`, bảng số liệu `.csv` (dùng cho báo cáo LaTeX) và các mảng đặc trưng `.npy` trong `features/tabular/` thành `bai1_outputs.zip`.
 """),
     code("archive = export_results(ROOT)"),
     code("""if IN_COLAB:
     files.download(str(archive))
 else:
-    print('File kết quả:', archive)"""),
-    md("""## Các file Python liên kết với nhau thế nào?
-
-| File | Vai trò |
-|---|---|
-| `modules/tabular_experiments.py` | Dữ liệu, pipeline, EDA, huấn luyện và đánh giá |
-| `modules/tabular_view.py` | Hiển thị bảng, biểu đồ và đóng gói kết quả |
-| `modules/tabular_report.py` | Sinh báo cáo PDF |
-
-Notebook gọi hàm bằng `from modules... import ...`. Bản mã nguồn đi kèm được sinh tự động
-từ các module khi chạy `build_tabular_notebook.py`; không chỉnh sửa gói nhúng bằng tay.
-Bạn có thể sửa từng file Python độc lập. Local cũng chạy được:
-`python -m modules.tabular_experiments` rồi `python -m modules.tabular_report`.
-"""),
+    print("Đã lưu gói kết quả tại:", archive)"""),
 ]
+
 nb.metadata = {
     "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
     "language_info": {"name": "python"},
     "colab": {"name": "01_tabular.ipynb"},
 }
+
 with zipfile.ZipFile(ROOT / "bai1_source.zip", "w", zipfile.ZIP_DEFLATED) as bundle:
     for path in sorted((ROOT / "modules").glob("*.py")):
         if path.name.startswith("tabular_") or path.name == "__init__.py":
             bundle.write(path, path.relative_to(ROOT))
     bundle.write(ROOT / "requirements-tabular.txt", "requirements-tabular.txt")
+
 payload = (ROOT / "bai1_source.zip").read_bytes()
 nb.cells[2].source = (
     nb.cells[2]
@@ -149,4 +123,4 @@ nb.cells[2].source = (
 nb.cells[2].metadata = {"cellView": "form", "jupyter": {"source_hidden": True}}
 nbf.validate(nb)
 nbf.write(nb, ROOT / "notebooks/01_tabular.ipynb")
-print("Built standalone notebook and optional bai1_source.zip")
+print("Built standalone notebook and bai1_source.zip")

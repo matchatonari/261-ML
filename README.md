@@ -1,57 +1,50 @@
-# 261-ML
+# 261-ML — Bài tập lớn Học máy
 
-Bài tập lớn Học máy, học kỳ I, năm học 2026-2027, Trường Đại học Bách Khoa - ĐHQG-HCM.
+**Học kỳ I, năm học 2026-2027** | **Khoa Khoa học và Kỹ thuật Máy tính — Trường Đại học Bách Khoa, ĐHQG-HCM**
 
-**Cần nhóm bổ sung:** mã môn học, giảng viên hướng dẫn, họ tên/MSSV/email thành viên, tỷ lệ đóng góp và liên kết Colab công khai. Không điền thông tin giả.
+- **Giảng viên hướng dẫn (GVHD):** Trương Vĩnh Lân
+- **Nhóm thực hiện:** Nhóm 10
+  - **Hồ Gia Bảo** — MSSV: `2352089` — Email: `bao.hogia2005@hcmut.edu.vn` *(Phụ trách Bài 1: Dữ liệu dạng bảng)*
+  - *(Thành viên phụ trách Bài 2 bổ sung họ tên, MSSV, email và tỷ lệ đóng góp thống nhất của nhóm)*
 
-## Bài 1: E-commerce Customer Churn
+## Bài 1: Học máy với dữ liệu dạng bảng (E-commerce Customer Churn)
 
-Mục tiêu: xây dựng pipeline có cấu hình cho dữ liệu bảng, EDA, imputation, encoding, scaling, PCA tùy chọn, so sánh Logistic Regression/SVM/Random Forest và MLP hai tầng ẩn.
+Mục tiêu: xây dựng pipeline học máy truyền thống có thể cấu hình linh hoạt ở từng khâu (EDA, điền khuyết, chuẩn hóa, mã hóa danh mục, giảm chiều PCA tùy chọn), so sánh Logistic Regression / SVM / Random Forest và mở rộng mạng nơ-ron hai tầng ẩn (`MLP`).
 
-- Notebook: [notebooks/01_tabular.ipynb](notebooks/01_tabular.ipynb), mở trên Colab và chọn Runtime → Run all; notebook tự chuẩn bị mã nguồn, cài thư viện và tải dữ liệu; không cần mount Drive hoặc clone repo.
-- Báo cáo: [reports/tabular/bao_cao_bai1.pdf](reports/tabular/bao_cao_bai1.pdf).
-- Hướng dẫn: [docs/bai1_huong_dan.md](docs/bai1_huong_dan.md).
-- Dữ liệu công khai: https://www.kaggle.com/datasets/ankitverma2010/ecommerce-customer-churn-analysis-and-prediction
+- **Báo cáo PDF (Bài 1):** [reports/tabular/bao_cao_bai1.pdf](reports/tabular/bao_cao_bai1.pdf) (mã nguồn LaTeX tại [reports/tabular/latex/main.tex](reports/tabular/latex/main.tex)).
+- **Notebook Colab:** [notebooks/01_tabular.ipynb](notebooks/01_tabular.ipynb) — [Mở trực tiếp trên Google Colab](https://colab.research.google.com/github/matchatonari/261-ML/blob/main/notebooks/01_tabular.ipynb), chọn **Runtime → Run all** (CPU). Notebook tự chuẩn bị mã nguồn, cài thư viện và tải dữ liệu công khai (không cần mount Google Drive).
+- **Hướng dẫn chi tiết:** [docs/bai1_huong_dan.md](docs/bai1_huong_dan.md).
+- **Nguồn dữ liệu công khai:** https://www.kaggle.com/datasets/ankitverma2010/ecommerce-customer-churn-analysis-and-prediction
 
-Chạy local: `pip install -r requirements-tabular.txt`, `python -m modules.tabular_experiments`, `python -m modules.tabular_report`.
+## Cấu trúc thư mục
 
-## Cấu trúc
+- `notebooks/`: giao diện Google Colab (`01_tabular.ipynb`, `02_text.ipynb`, ...).
+- `modules/`: mã nguồn xử lý Python (`tabular_experiments.py`, `tabular_view.py`, ...).
+- `reports/tabular/`: toàn bộ biểu đồ `.png`, bảng số liệu `.csv` xuất ra từ code và thư mục báo cáo `latex/`.
+- `features/tabular/`: đặc trưng đã biến đổi `.npy` (`X_train.npy`, `X_test.npy`, `y_train.npy`, `y_test.npy`, `customer_ids_*.npy` và `metadata.json`).
+- `docs/`: hướng dẫn sử dụng và biên bản kiểm chứng.
 
-`notebooks/`: giao diện Colab; `modules/`: mã Python; `reports/tabular/`: báo cáo, EDA và số liệu; `features/tabular/`: đặc trưng `.npy`; `docs/`: hướng dẫn. Các file bài 2/3 có sẵn được giữ nguyên.
+## Chạy và kiểm tra Bài 1 trên máy cá nhân
 
-## Phát triển và kiểm chứng Bài 1
-
-Dùng Python 3.12. Từ thư mục chứa README:
+Yêu cầu Python 3.12:
 
 ```sh
 python -m pip install -r requirements-tabular-dev.txt
 python -m modules.tabular_experiments
 python check_tabular.py
-python -m modules.tabular_report
-python build_tabular_notebook.py
-python -m ruff check --config ruff-tabular.toml modules/tabular_*.py check_tabular.py build_tabular_notebook.py
-python -m ruff format --check --config ruff-tabular.toml modules/tabular_*.py check_tabular.py build_tabular_notebook.py
+python check_tabular_download.py
+python build_tabular_submission.py
+python -m ruff check --config ruff-tabular.toml modules/tabular_*.py check_tabular*.py build_tabular*.py
+python -m ruff format --check --config ruff-tabular.toml modules/tabular_*.py check_tabular*.py build_tabular*.py
 ```
-
-`requirements-tabular.txt` dành cho chạy bài; file `-dev` bổ sung công cụ tạo notebook và kiểm tra phong cách. Cấu hình Ruff chỉ dùng cho Bài 1.
 
 | Đường dẫn Bài 1 | Vai trò |
 |---|---|
-| `notebooks/01_tabular.ipynb` | Giao diện trình bày và chạy bài |
-| `modules/tabular_experiments.py` | Làm sạch, EDA, pipeline và đánh giá |
-| `modules/tabular_view.py` | Hiển thị trong notebook |
-| `modules/tabular_report.py` | Tạo báo cáo PDF |
-| `check_tabular.py` | Kiểm tra preprocessing và kết quả lưu |
-| `build_tabular_notebook.py` | Tạo notebook và ZIP mã nguồn đồng bộ |
-| `reports/tabular/` | Số liệu, biểu đồ và báo cáo |
-| `features/tabular/` | Đặc trưng, nhãn và ID để nộp bài |
-
-Xem [biên bản kiểm chứng](docs/bai1_kiem_chung.md) để biết phạm vi đã chạy và giới hạn còn lại.
-
-Trước khi công bố: bổ sung thông tin thật của nhóm/GVHD ở đầu README và link Colab công khai. Giữ `bai1_source.zip` đồng bộ bằng script build. Dữ liệu tải về, cache và thư mục kiểm chứng cục bộ được bỏ qua; các đặc trưng Bài 1 được giữ để phục vụ yêu cầu nộp bài.
-
-## Mở Bài 1 trên Colab
-
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/matchatonari/261-ML/blob/bai1-tabular-submission/notebooks/01_tabular.ipynb)
-
-Mở liên kết trên và chọn **Runtime → Run all**. Không cần upload dữ liệu hoặc mã nguồn. Link hiện trỏ tới nhánh `bai1-tabular-submission`; cập nhật sang nhánh mặc định sau khi merge.
+| `notebooks/01_tabular.ipynb` | Giao diện trình bày và chạy tự động trên Colab |
+| `modules/tabular_experiments.py` | Tải dữ liệu, làm sạch, EDA, pipeline, CV, test và xuất hình ảnh / `.npy` |
+| `modules/tabular_view.py` | Hiển thị bảng, biểu đồ và đóng gói kết quả trong notebook |
+| `reports/tabular/latex/` | Mã nguồn báo cáo LaTeX sử dụng trực tiếp hình ảnh & CSV từ Python |
+| `check_tabular.py` | Kiểm tra chống rò rỉ dữ liệu, danh mục lạ và khớp chỉ số đánh giá |
+| `check_tabular_download.py` | Kiểm tra tải dữ liệu và phục hồi khi cache lỗi |
+| `build_tabular_notebook.py` | Đồng bộ notebook Colab từ mã nguồn `modules/` |
+| `build_tabular_submission.py` | Tạo `Bai1_LaTeX.zip` (Overleaf) và `Bai1_NopBai.zip` |

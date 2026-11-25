@@ -233,3 +233,14 @@ modules/tabular_pipeline.original.txt
 features/*
 !features/tabular/
 !features/tabular/**
+
+Bai1_NopBai.zip.tmp
+
+# LaTeX build intermediates
+reports/tabular/latex/*.aux
+reports/tabular/latex/*.log
+reports/tabular/latex/*.out
+reports/tabular/latex/*.toc
+reports/tabular/latex/*.synctex.gz
+reports/tabular/latex/main.pdf
+Bai1_LaTeX.zip

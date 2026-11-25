@@ -1,0 +1,215 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T5]{fontenc}
+  \usepackage[vietnamese]{babel}
+  \usepackage{mathptmx}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes-regular.otf}[
+    BoldFont=texgyretermes-bold.otf,
+    ItalicFont=texgyretermes-italic.otf,
+    BoldItalicFont=texgyretermes-bolditalic.otf]
+\fi
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx,booktabs,tabularx,array,amsmath,float,xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black}
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{Học máy -- Bài 1}\fancyhead[R]{Dữ liệu dạng bảng}
+\fancyfoot[C]{\thepage}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\renewcommand{\figurename}{Hình}\renewcommand{\tablename}{Bảng}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\arraystretch}{1.2}
+\graphicspath{{images/}}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+{\large ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\par}
+{\large TRƯỜNG ĐẠI HỌC BÁCH KHOA\par}
+{Khoa Khoa học và Kỹ thuật Máy tính\par}
+\vspace{2cm}
+{\LARGE\bfseries BÁO CÁO BÀI TẬP LỚN\par}
+\vspace{0.5cm}
+{\Large Môn học: Học máy\par}
+{Học kỳ I, năm học 2026--2027\par}
+\vspace{1.3cm}
+{\LARGE\bfseries Bài 1: Dự đoán khách hàng rời bỏ\par}
+\vspace{0.4cm}
+{\large E-commerce Customer Churn\par}
+\vspace{1.7cm}
+
+\begin{tabularx}{0.95\textwidth}{lX}
+GVHD: & Trương Vĩnh Lân\\
+Nhóm: & Nhóm 10\\
+Phụ trách Bài 1: & Hồ Gia Bảo\\
+MSSV: & 2352089\\
+Email: & \href{mailto:bao.hogia2005@hcmut.edu.vn}{bao.hogia2005@hcmut.edu.vn}
+\end{tabularx}
+\vfill
+{Thành phố Hồ Chí Minh, tháng 11 năm 2026\par}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\section{Bài toán, dữ liệu và mục tiêu}
+Bài toán phân loại nhị phân dự đoán khách hàng thương mại điện tử có rời bỏ nền tảng hay không (\texttt{Churn=1}: rời bỏ, \texttt{Churn=0}: ở lại). Mục tiêu của Bài 1 là xây dựng một pipeline học máy truyền thống có thể cấu hình linh hoạt ở từng khâu (điền khuyết, chuẩn hóa, mã hóa danh mục, giảm chiều PCA và thuật toán phân loại), đồng thời mở rộng so sánh với mạng nơ-ron nhiều tầng (\texttt{MLP}) trên cùng quy trình đánh giá.
+
+Bộ dữ liệu \textit{E-commerce Customer Churn} công khai trên Kaggle\footnote{\href{https://www.kaggle.com/datasets/ankitverma2010/ecommerce-customer-churn-analysis-and-prediction}{Nguồn dữ liệu Kaggle: E-commerce Customer Churn Analysis and Prediction.}} gồm 5.630 dòng và 20 cột (mã định danh \texttt{CustomerID}, nhãn \texttt{Churn} và 18 biến đầu vào). Dữ liệu có sẵn 1.856 ô bị thiếu giá trị và 7 biến phân loại tự nhiên, đáp ứng đầy đủ các ràng buộc của đề bài.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{overview.png}
+\caption{Phân bố nhãn và tỷ lệ giá trị thiếu theo từng cột trên tập dữ liệu gốc.}
+\end{figure}
+
+\section{Làm sạch dữ liệu và thiết kế đánh giá}
+Trước khi chia tập, cột \texttt{CustomerID} được loại bỏ khỏi đầu vào để tránh mô hình học vẹt mã định danh. Các nhãn viết tắt đồng nghĩa trong dữ liệu gốc được chuẩn hóa thống nhất: \texttt{Phone} $\rightarrow$ \texttt{Mobile Phone}, \texttt{CC} $\rightarrow$ \texttt{Credit Card}, \texttt{COD} $\rightarrow$ \texttt{Cash on Delivery} và \texttt{Mobile} $\rightarrow$ \texttt{Mobile Phone}.
+
+Khi bỏ \texttt{CustomerID}, dữ liệu gốc có 556 dòng trùng lặp; sau khi đồng nhất tên danh mục, hệ thống loại bỏ 557 dòng trùng đầu vào (không có cặp dòng nào trùng đầu vào nhưng mâu thuẫn nhãn). Tập dữ liệu sạch còn 5.073 dòng, được chia phân tầng theo nhãn (\texttt{stratify}) theo tỷ lệ 80/20 (\texttt{seed=42}) thành 4.058 dòng \texttt{train} và 1.015 dòng \texttt{test}.
+
+Trên tập \texttt{train}, các cấu hình được đánh giá bằng Stratified 3-Fold Cross-Validation. Toàn bộ các bước học tham số (điền khuyết, chuẩn hóa, mã hóa One-Hot và PCA) đều nằm gọn trong \texttt{sklearn.pipeline.Pipeline} và chỉ \texttt{fit} trên phần huấn luyện của từng fold để ngăn chặn rò rỉ dữ liệu (\textit{data leakage}). Mô hình truyền thống có \texttt{CV F1} cao nhất được chọn trước khi đánh giá một lần duy nhất trên tập \texttt{test} cùng \texttt{MLP} và \texttt{Dummy}.
+
+\clearpage
+\section{Phân tích khám phá dữ liệu (EDA)}
+Tỷ lệ khách hàng rời bỏ trên tập \texttt{train} là 16,58\% (mất cân bằng lớp xấp xỉ 1:5). Do đó, chỉ số \texttt{Accuracy} đơn lẻ dễ gây hiểu nhầm khi mô hình chỉ dự đoán lớp đa số; bài làm chọn \texttt{F1-score} của lớp rời bỏ làm tiêu chí chính, kết hợp theo dõi \texttt{Precision}, \texttt{Recall}, \texttt{ROC-AUC} và \texttt{Average Precision (AP)}.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.92\linewidth]{distributions.png}
+\caption{Phân phối của 11 biến số trên tập train. Nhiều biến đếm và khoảng cách có phân phối lệch phải.}
+\end{figure}
+
+Bảy biến số có giá trị thiếu gồm: \texttt{DaySinceLastOrder} (307), \texttt{OrderAmountHikeFromlastYear} (265), \texttt{Tenure} (264), \texttt{OrderCount} (258), \texttt{CouponUsed} (256), \texttt{HourSpendOnApp} (255) và \texttt{WarehouseToHome} (251). Thay vì xóa dòng bị thiếu, pipeline điền khuyết bằng trung vị (\texttt{median}) hoặc trung bình (\texttt{mean}) học từ tập huấn luyện, đồng thời bật \texttt{add\_indicator=True} để giữ lại dấu hiệu nhận biết ô từng bị khuyết. Các điểm vượt ngưỡng $1{,}5\,\mathrm{IQR}$ (như khách hàng có số đơn hoặc tiền hoàn cao) được giữ lại vì phản ánh hành vi tiêu dùng thực tế chứ chưa có cơ sở kết luận là lỗi nhập liệu.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\linewidth]{categorical_churn.png}
+\caption{Tỷ lệ rời bỏ (\%) theo một số biến phân loại tiêu biểu trên tập train.}
+\end{figure}
+
+Thống kê trên tập \texttt{train} cho thấy sự phân hóa rõ rệt giữa các nhóm khách hàng: nhóm từng khiếu nại (\texttt{Complain=1}) có tỷ lệ rời bỏ lên tới 31,84\% so với 10,65\% ở nhóm không khiếu nại; khách hàng độc thân (\texttt{Single}) có tỷ lệ rời bỏ 27,16\% so với 11,31\% ở nhóm đã kết hôn (\texttt{Married}); nhóm mua điện thoại di động (\texttt{Mobile Phone}) và sinh sống tại đô thị cấp 3 (\texttt{CityTier=3}) cũng ghi nhận tỷ lệ rời bỏ cao hơn mặt bằng chung.
+
+\clearpage
+\begin{figure}[H]\centering
+\includegraphics[width=0.80\linewidth]{correlation.png}
+\caption{Ma trận tương quan Pearson giữa các biến số trên tập train.}
+\end{figure}
+
+Ba cặp biến đầu vào có tương quan tuyến tính lớn nhất theo trị tuyệt đối là \texttt{CouponUsed} -- \texttt{OrderCount} ($r = 0{,}745$), \texttt{OrderCount} -- \texttt{DaySinceLastOrder} ($r = 0{,}510$) và \texttt{Tenure} -- \texttt{CashbackAmount} ($r = 0{,}474$). Xét tương quan trực tiếp với nhãn \texttt{Churn}, \texttt{Tenure} có tương quan âm rõ nhất ($r = -0{,}345$), gợi ý khách hàng mới tham gia có nguy cơ rời bỏ cao hơn khách hàng lâu năm.
+
+\section{Thiết kế Pipeline và cấu hình thí nghiệm}
+
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X}
+\toprule Thành phần & Thiết lập trong Pipeline\\\midrule
+Biến số (11 cột) & \texttt{SimpleImputer} (\texttt{median} hoặc \texttt{mean}, kèm \texttt{add\_indicator=True}) $\rightarrow$ \texttt{StandardScaler} hoặc \texttt{MinMaxScaler} với \texttt{feature\_range=(-1, 1)}.\\
+Biến phân loại (7 cột) & \texttt{SimpleImputer(strategy='most\_frequent')} $\rightarrow$ \texttt{OneHotEncoder(handle\_unknown='ignore')}. Bao gồm cả \texttt{CityTier} và \texttt{Complain}.\\
+Giảm chiều (tùy chọn) & Giữ nguyên đặc trưng (\texttt{passthrough}), hoặc dùng \texttt{PCA} giữ lại 95\% và 90\% phương sai.\\
+Logistic Regression & \texttt{class\_weight='balanced'}, \texttt{max\_iter=2000}.\\
+SVM & Kernel \texttt{RBF}, thử nghiệm $C \in \{1{,}0;\; 10{,}0\}$, \texttt{class\_weight='balanced'}.\\
+Random Forest & 200 cây quyết định, \texttt{min\_samples\_leaf=2}, \texttt{class\_weight='balanced'}.\\
+MLP (Học sâu) & Hai tầng ẩn $(64, 32)$, hàm kích hoạt \texttt{ReLU}, tối ưu \texttt{Adam} (\texttt{lr=0.001}, \texttt{batch\_size=128}, phạt $L_2$ \texttt{alpha=0.001}, tối đa 250 epoch).\\
+Dummy (Baseline) & Luôn dự đoán lớp chiếm đa số trên tập huấn luyện (\texttt{Churn=0}).\\\bottomrule
+\end{tabularx}
+
+\clearpage
+\section{Kết quả Cross-Validation trên tập huấn luyện}
+
+\begin{table}[H]\centering\small
+\caption{Kết quả Stratified 3-Fold Cross-Validation trên tập train (sắp xếp giảm dần theo CV F1).}
+\input{cross_validation}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.90\linewidth]{cv_comparison.png}
+\caption{So sánh điểm F1 trung bình và độ lệch chuẩn giữa 3 fold của các cấu hình (trừ Dummy).}
+\end{figure}
+
+Từ kết quả thử nghiệm có kiểm soát từng thành phần trên tập \texttt{train}, có thể rút ra bốn nhận xét chính:
+\begin{itemize}
+\item \textbf{Điền khuyết và chuẩn hóa trên mô hình tuyến tính:} \texttt{LR\_standard} (0,5977), \texttt{LR\_minmax} (0,5979) và \texttt{LR\_mean} (0,5974) cho kết quả gần như tương đương nhau vì đã có cột chỉ báo thiếu hỗ trợ và dữ liệu sau chuẩn hóa đều hội tụ ổn định.
+\item \textbf{Tác động của giảm chiều PCA:} Khi giữ nguyên cấu hình \texttt{LR\_standard} và chỉ thêm PCA, điểm F1 giảm xuống 0,5810 (\texttt{LR\_PCA95}) và 0,5573 (\texttt{LR\_PCA90}). Do PCA là phép chiếu không giám sát chỉ ưu tiên phương sai lớn, việc nén chiều trên không gian pha trộn biến số và One-Hot đã làm mất một phần thông tin phân biệt lớp thiểu số.
+\item \textbf{Vai trò siêu tham số $C$ trong SVM:} Tăng $C$ từ 1,0 lên 10,0 giúp F1 của SVM (kernel RBF) tăng mạnh từ 0,6556 lên 0,7467 nhờ phạt nghiêm hơn các lỗi phân loại sai trên biên phi tuyến chồng lấn.
+\item \textbf{Ưu thế của mô hình cây Ensemble:} \texttt{RandomForest} đạt \texttt{CV F1} cao nhất (0,7999) và \texttt{ROC-AUC} đạt 0,9640 nhờ khả năng nắm bắt tự nhiên các ngưỡng rẽ nhánh phi tuyến và tương tác chéo giữa các biến bảng. Vì vậy, \texttt{RandomForest} được chọn làm đại diện nhánh truyền thống để đánh giá trên tập \texttt{test}.
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.82\linewidth]{mlp_loss.png}
+\caption{Đường cong hàm mất mát (training loss) của mạng MLP (64, 32) khi huấn luyện trên tập train.}
+\end{figure}
+
+\clearpage
+\section{Đánh giá trên tập test độc lập và giải thích mô hình}
+Với $TP, FP, FN$ tính cho lớp khách hàng rời bỏ (\texttt{Churn=1}):
+\[
+\mathrm{Precision}=\frac{TP}{TP+FP},\qquad
+\mathrm{Recall}=\frac{TP}{TP+FN},\qquad
+F_1=\frac{2TP}{2TP+FP+FN}.
+\]
+
+\begin{table}[H]\centering\small
+\caption{Kết quả đánh giá cuối cùng trên 1.015 mẫu của tập test giữ riêng.}
+\input{test_results}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Các chỉ số đánh giá mở rộng cho dữ liệu mất cân bằng trên tập test.}
+\input{test_extended}
+\end{table}
+
+Trên tập \texttt{test}, mô hình \texttt{Dummy} đạt \texttt{Accuracy} tới 83,45\% nhưng \texttt{F1 = 0} (bỏ sót toàn bộ khách hàng rời bỏ), minh họa rõ lý do không dùng \texttt{Accuracy} làm thước đo chính. \texttt{RandomForest} đạt kết quả tốt nhất với \texttt{F1 = 0,8807}, phát hiện đúng 92,26\% số khách rời bỏ (\texttt{Recall}) và đạt \texttt{ROC-AUC = 0,9840}. Mạng \texttt{MLP\_64\_32} bám sát phía sau với \texttt{F1 = 0,8655} và \texttt{Precision = 85,06\%} dù chưa áp dụng trọng số cân bằng lớp trong hàm mất mát.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.46\linewidth]{confusion_RandomForest.png}\hfill
+\includegraphics[width=0.46\linewidth]{confusion_MLP_64_32.png}
+\caption{Ma trận nhầm lẫn trên tập test của RandomForest (trái) và MLP\_64\_32 (phải).}
+\end{figure}
+
+\clearpage
+\section{Mức độ quan trọng của biến, giới hạn và hướng phát triển}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.88\linewidth]{feature_importance.png}
+\caption{Top 10 biến đầu vào có ảnh hưởng lớn nhất tới điểm F1 của RandomForest trên tập test.}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption{Sáu biến có mức sụt giảm F1 trung bình lớn nhất khi hoán vị ngẫu nhiên trên tập test.}
+\input{importance_top}
+\end{table}
+
+Kết quả Permutation Importance cho thấy \texttt{Tenure} (thời gian gắn bó, làm giảm trung bình 0,3651 điểm F1 khi bị xáo trộn) và \texttt{Complain} (lịch sử khiếu nại, giảm 0,1903 điểm F1) là hai yếu tố dự báo mạnh nhất, tiếp theo là \texttt{PreferedOrderCat}, \texttt{CityTier}, \texttt{NumberOfAddress} và \texttt{MaritalStatus}. Lưu ý rằng đây là mức độ đóng góp dự báo trong mô hình chứ không khẳng định quan hệ nhân quả.
+
+\textbf{Giới hạn và hướng cải thiện:} Kết quả hiện tại được đo trên một lần chia tập cố định và chưa có thông tin dấu thời gian (\textit{timestamp}) để kiểm chứng cửa sổ quan sát theo thời gian thực. Trong triển khai thực tế, có thể bổ sung tập validation riêng để tối ưu ngưỡng quyết định (\textit{threshold tuning}) theo chi phí giữ chân khách hàng, đồng thời thử nghiệm hàm mất mát có trọng số lớp cho mạng \texttt{MLP}.
+
+\section{Tái lập kết quả và cấu trúc sản phẩm nộp}
+Mã nguồn Python được thiết kế tách biệt rõ ràng: chỉ tính toán thực nghiệm, xuất các hình ảnh \texttt{.png}, bảng số liệu \texttt{.csv} và mảng đặc trưng \texttt{.npy}; phần trình bày báo cáo được biên tập độc lập bằng \LaTeX. Notebook \texttt{notebooks/01\_tabular.ipynb} tự động chuẩn bị module, cài đặt thư viện và tải dữ liệu công khai trên Google Colab với chức năng \textit{Runtime $\rightarrow$ Run all} mà không cần gắn Google Drive cá nhân.
+
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X}\toprule
+Đường dẫn & Nội dung\\\midrule
+\texttt{notebooks/01\_tabular.ipynb} & Giao diện chạy tự động 6 bước trên Google Colab.\\
+\texttt{modules/} & Mã nguồn xử lý dữ liệu, pipeline thực nghiệm (\texttt{tabular\_experiments.py}) và hiển thị (\texttt{tabular\_view.py}).\\
+\texttt{reports/tabular/} & Toàn bộ biểu đồ \texttt{.png}, số liệu \texttt{.csv}, mã nguồn \LaTeX\ và bản báo cáo PDF.\\
+\texttt{features/tabular/} & Đặc trưng đã biến đổi (\texttt{X\_train.npy}, \texttt{X\_test.npy}), nhãn, ID và \texttt{metadata.json}.\\\bottomrule
+\end{tabularx}
+
+Kho mã nguồn dự án: \url{https://github.com/matchatonari/261-ML}.
+
+\section{Phân công công việc và đóng góp}
+
+\begin{tabularx}{\linewidth}{p{4cm}Xp{2.6cm}}\toprule
+Thành viên -- MSSV & Công việc thực hiện & Đóng góp (Bài 1)\\\midrule
+Hồ Gia Bảo -- 2352089 & Phụ trách toàn bộ Bài 1: phân tích EDA, xây dựng pipeline, thực nghiệm mô hình và viết báo cáo & 100\%\\\bottomrule
+\end{tabularx}
+
+\section*{Tài liệu tham khảo}
+\begin{enumerate}
+\item Đề bài \textit{Bài tập lớn môn học Học máy (MLAssignment\_VNv2.pdf)}, Khoa KH\&KT Máy tính, Trường ĐH Bách Khoa -- ĐHQG-HCM, mục 4.1, 5, 6, 7 và 8.
+\item Bộ dữ liệu Kaggle: \textit{E-commerce Customer Churn Analysis and Prediction} (\texttt{ankitverma2010}); mã kiểm tra SHA-256 và phiên bản thư viện lưu trong \texttt{audit.json} và \texttt{versions.json}.
+\item Tài liệu thư viện Scikit-Learn: \textit{Pipeline and Composite Estimators}, \textit{Model Evaluation} và \textit{Multilayer Perceptron}.
+\end{enumerate}
+
+\end{document}
