@@ -1,0 +1,13 @@
+{
+  "raw_rows": 5630,
+  "clean_rows": 5073,
+  "raw_duplicates_without_id": 556,
+  "conflicting_rows_removed": 0,
+  "duplicate_rows_removed_after_normalization": 557,
+  "missing_cells": 1856,
+  "train_rows": 4058,
+  "test_rows": 1015,
+  "sha256": "8b87f33fff4bbc46fbd327ad45e655dde61b3abb1f70a3550f602a059a244bf4",
+  "train_churn_rate": 0.16584524396254313,
+  "test_churn_rate": 0.16551724137931034
+}
