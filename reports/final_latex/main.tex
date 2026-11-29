@@ -1,0 +1,210 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T5]{fontenc}
+  \usepackage[vietnamese]{babel}
+  \usepackage{mathptmx}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes-regular.otf}[
+    BoldFont=texgyretermes-bold.otf,
+    ItalicFont=texgyretermes-italic.otf,
+    BoldItalicFont=texgyretermes-bolditalic.otf]
+\fi
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx,booktabs,tabularx,array,amsmath,float,xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black}
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{Học máy -- Bài tập lớn}
+\fancyhead[R]{Dữ liệu bảng -- Văn bản -- Ảnh}
+\fancyfoot[C]{\thepage}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\renewcommand{\figurename}{Hình}\renewcommand{\tablename}{Bảng}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\arraystretch}{1.2}
+\graphicspath{{../tabular/latex/images/}{../image/}{../../reports/}}
+\IfFileExists{../image/ket_qua_bai3.tex}{\newcommand{\baiHinhCo}{1}}{\newcommand{\baiHinhCo}{0}}
+\IfFileExists{../image/image_experiment_summary.png}{\newcommand{\baiHinhTomtatCo}{1}}{\newcommand{\baiHinhTomtatCo}{0}}
+\IfFileExists{../image/eda_image_analysis.png}{\newcommand{\baiHinhEdaCo}{1}}{\newcommand{\baiHinhEdaCo}{0}}
+
+\input{thong_tin}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+{\large ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\par}
+{\large TRƯỜNG ĐẠI HỌC BÁCH KHOA\par}
+{Khoa Khoa học và Kỹ thuật Máy tính\par}
+\vspace{2cm}
+{\LARGE\bfseries BÁO CÁO BÀI TẬP LỚN\par}
+\vspace{0.5cm}
+{\Large Môn học: \MonHoc\par}
+{\HocKy\par}
+\vspace{1.2cm}
+{\Large\bfseries Dữ liệu dạng bảng -- Văn bản -- Ảnh\par}
+\vspace{0.4cm}
+{\large Pipeline học máy truyền thống có cấu hình linh hoạt, so sánh với học sâu\par}
+\vspace{1.5cm}
+
+\begin{tabularx}{0.95\textwidth}{lX}
+GVHD: & \GiangVien\\
+Nhóm: & \TenNhom\\
+Thành viên: & \input{thanh_vien_ngan}\\
+\end{tabularx}
+\vfill
+{Thành phố Hồ Chí Minh, tháng 11 năm 2026\par}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\tableofcontents
+\clearpage
+
+\section{Giới thiệu chung}
+Bài tập lớn yêu cầu triển khai \textbf{pipeline học máy truyền thống} trên dữ liệu thực tế với đầy đủ các bước: phân tích khám phá dữ liệu (EDA), tiền xử lý, trích xuất đặc trưng, huấn luyện mô hình và đánh giá kết quả; phần mở rộng so sánh với pipeline học sâu được thực hiện để nhận điểm thưởng. Nhóm thực hiện \textbf{cả ba chủ đề} của đề bài:
+
+\begin{itemize}
+\item \textbf{Bài 1 -- Dữ liệu dạng bảng:} dự đoán khách hàng thương mại điện tử rời bỏ nền tảng.
+\item \textbf{Bài 2 -- Dữ liệu văn bản:} dự đoán nhận xét sản phẩm có khuyến nghị hay không.
+\item \textbf{Bài 3 -- Dữ liệu ảnh:} phân loại loại sản phẩm thời trang từ ảnh chụp.
+\end{itemize}
+
+\subsection*{Mục tiêu của bài tập lớn}
+\begin{enumerate}
+\item Áp dụng trọn vẹn quy trình học máy truyền thống trên ba loại dữ liệu, bảo đảm mọi bước học tham số chỉ \texttt{fit} trên tập huấn luyện.
+\item Thiết kế pipeline \textbf{cấu hình được} (điền khuyết, chuẩn hóa, mã hóa danh mục, giảm chiều, chọn thuật toán).
+\item So sánh nhiều cấu hình, giải thích nguyên nhân chênh lệch, chọn chỉ số phù hợp dữ liệu mất cân bằng.
+\item So sánh pipeline học sâu (MLP, DistilBERT, ResNet18) với hướng truyền thống.
+\item Tổ chức mã nguồn, notebook Colab chạy ``Run all'' và báo cáo theo chuẩn khoa học, công bố trên GitHub.
+\end{enumerate}
+
+\input{bai1}
+
+\clearpage
+\section{Bài 2 -- Dữ liệu văn bản}\label{sec:bai2}
+\subsection{Bài toán và dữ liệu}
+Bộ dữ liệu công khai \textit{Women's E-Commerce Clothing Reviews}\footnote{\url{https://www.kaggle.com/datasets/nicapotato/womens-ecommerce-clothing-reviews}} gồm 23.486 nhận xét sản phẩm thời trang; mỗi mẫu có \texttt{Review Text} và nhãn \texttt{Recommended IND}. Bài toán là phân loại nhị phân khách có khuyến nghị sản phẩm hay không.
+
+Notebook \texttt{notebooks/02\_text.ipynb} tự clone mã nguồn, cài \texttt{requirements.txt}, tải dữ liệu qua \texttt{kagglehub} và chạy toàn bộ pipeline trên Google Colab, không cần gắn Google Drive cá nhân.
+
+\subsection{Pipeline trích xuất đặc trưng}
+\begin{itemize}
+\item \textbf{Truyền thống:} \texttt{TfidfVectorizer(max\_features=3000)} trên văn bản đã làm sạch (chữ thường, bỏ nhiễu, tách từ, bỏ stopword, lemmatization WordNet, mở rộng viết tắt).
+\item \textbf{Học sâu:} vector \texttt{[CLS]} 768 chiều của \texttt{distilbert-base-uncased} trên văn bản gốc, trích theo batch 256.
+\end{itemize}
+Cả hai loại đặc trưng được lưu thành \texttt{.npy} (\texttt{features/text\_tfidf\_features.npy}, \texttt{features/text\_bert\_features.npy}, \texttt{features/text\_labels.npy}) để dùng lại cho mô hình phía sau.
+
+\subsection{Kết quả và nhận xét}
+
+\begin{table}[H]\centering\small
+\caption{Kết quả phân loại Bài 2 (nguồn: \texttt{docs/results.md}).}
+\label{tab:bai2}
+\input{../text/ket_qua_bai2}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Đặc trưng học sâu vượt trội:} DistilBERT + Logistic Regression đạt F1 0,8891 so với 0,8731 của TF-IDF, vì biểu diễn ngữ cảnh giữ được sắc thái phủ định.
+\item \textbf{Fine-tune đầu cuối cao nhất:} DistilBERT fine-tune toàn bộ đạt Accuracy 0,9159 và F1 0,9160.
+\item \textbf{Naive Bayes nhạy với biểu diễn:} ComplementNB đạt F1 0,8643 trên TF-IDF, GaussianNB chỉ 0,7911 trên vector DistilBERT.
+\item \textbf{Lemmatization sâu làm giảm chất lượng Naive Bayes:} các dạng từ bị gộp làm mất ``bằng chứng xác suất độc lập'' (chi tiết ở \texttt{docs/results.md}).
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.92\linewidth]{eda_text_analysis.png}
+\caption{EDA văn bản: phân phối độ dài, tần suất từ, n-gram trên tập dữ liệu gốc.}
+\end{figure}
+
+\clearpage
+\section{Bài 3 -- Dữ liệu ảnh}\label{sec:bai3}
+\subsection{Bài toán và dữ liệu}
+Bộ dữ liệu công khai \textit{Fashion Product Images (Small)}\footnote{\url{https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small}} gồm ảnh sản phẩm thời trang kèm \texttt{styles.csv}. Nhóm chọn 10 nhãn \texttt{articleType} phổ biến nhất và chia \texttt{train/val/test} theo 70/15/15 có phân tầng.
+
+\subsection{Pipeline}
+\begin{enumerate}
+\item \textbf{EDA bắt buộc:} số ảnh hợp lệ so với metadata, kích thước, tỉ lệ khung hình, số kênh màu, ảnh hỏng, phân phối nhãn.
+\item \textbf{Trích đặc trưng hiện đại:} ResNet18 pre-trained, bỏ lớp \texttt{fc} để lấy vector 512 chiều, resize 224$\times$224, chuẩn hóa ImageNet; lưu \texttt{.npy} trong \texttt{features/image/}.
+\item \textbf{Phân loại truyền thống:} Logistic Regression, Random Forest (200 cây), SVM (RBF) trên vector ResNet18, chuẩn hóa trong \texttt{Pipeline}.
+\item \textbf{Học sâu:} fine-tune ResNet18 với augmentation, CrossEntropy, AdamW, ReduceLROnPlateau.
+\end{enumerate}
+
+\subsection{Kết quả}
+\IfFileExists{../image/ket_qua_bai3.tex}{%
+\begin{table}[H]\centering\small
+\caption{So sánh mô hình truyền thống trên đặc trưng ResNet18 và ResNet18 fine-tune.}
+\label{tab:bai3}
+\input{../image/ket_qua_bai3}
+\end{table}%
+}{%
+Bảng so sánh được sinh tự động bởi \texttt{python build\_bai3\_tables.py} từ
+\texttt{reports/image/image\_model\_comparison.csv} (notebook \texttt{03\_image.ipynb} ghi ra khi chạy xong);
+bản báo cáo này chưa nhúng số liệu để tránh ghi số liệu chưa được chạy lại.%
+}
+
+\IfFileExists{../image/eda_image_analysis.png}{%
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\linewidth]{eda_image_analysis.png}
+\caption{Phân phối kích thước ảnh sau EDA.}
+\end{figure}}{}
+
+\IfFileExists{../image/image_experiment_summary.png}{%
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\linewidth]{image_experiment_summary.png}
+\caption{Learning curve, so sánh Test Accuracy và ma trận nhầm lẫn của ResNet18 fine-tune.}
+\end{figure}}{}
+
+\clearpage
+\section{Tổng hợp, giới hạn và hướng phát triển}\label{sec:tonghop}
+\begin{table}[H]\centering\small
+\caption{Tóm tắt lựa chọn mô hình và chỉ số chính của ba bài.}
+\begin{tabularx}{\linewidth}{lXl}\toprule
+Bài & Mô hình truyền thống / học sâu & Chỉ số chính\\\midrule
+Bài 1 (bảng) & RandomForest / MLP (64, 32) & F1 0,8807 / 0,8655\\
+Bài 2 (văn bản) & TF-IDF + LinearSVC / fine-tune DistilBERT & F1 0,8784 / 0,9160\\
+Bài 3 (ảnh) & ResNet18 features + SVM/RF / fine-tune ResNet18 & xem Bảng~\ref{tab:bai3}\\
+\bottomrule\end{tabularx}
+\end{table}
+
+\textbf{Giới hạn:} kết quả đo trên một lần chia tập cố định (seed 42); dữ liệu bảng chưa có mốc thời gian; fine-tune trên Colab CPU bị giới hạn số epoch.
+
+\textbf{Hướng phát triển:} thêm validation riêng để tinh chỉnh ngưỡng quyết định, dùng repeated cross-validation để báo cáo khoảng tin cậy, thử PCA/t-SNE cho đặc trưng ảnh, thay Naive Bayes bằng MultinomialNB cho đặc trưng đếm.
+
+\clearpage
+\section{Sản phẩm nộp, tái lập và phân công}\label{sec:phanmuc}
+\subsection*{Cấu trúc sản phẩm}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X}\toprule
+Đường dẫn & Nội dung\\\midrule
+\texttt{notebooks/} & \texttt{01\_tabular.ipynb}, \texttt{02\_text.ipynb}, \texttt{03\_image.ipynb} -- giao diện Google Colab chạy ``Run all''.\\
+\texttt{modules/} & \texttt{tabular\_experiments.py}, \texttt{tabular\_view.py}, \texttt{text\_pipeline.py}, \texttt{image\_pipeline.py}.\\
+\texttt{features/} & Đặc trưng \texttt{.npy} cho bảng, văn bản và ảnh.\\
+\texttt{reports/} & Hình ảnh, bảng số liệu và mã LaTeX của từng bài.\\
+\texttt{docs/} & Hướng dẫn chạy, biên bản kiểm chứng, kết quả thô.\\\bottomrule
+\end{tabularx}
+
+\subsection*{Tái lập kết quả}
+\begin{itemize}
+\item \textbf{Colab:} mở từng notebook, chọn \textit{Runtime $\rightarrow$ Run all}; notebook tự clone mã nguồn công khai, cài thư viện và tải dữ liệu Kaggle, không mount Google Drive.
+\item \textbf{Máy cá nhân:} \texttt{pip install -r requirements.txt} rồi chạy notebook; Bài 1 có thể chạy \texttt{python -m modules.tabular\_experiments}.
+\item \textbf{Bảng số liệu báo cáo:} \texttt{python build\_bai2\_tables.py}, \texttt{python build\_bai3\_tables.py}.
+\end{itemize}
+
+\subsection*{Phân công công việc và tỉ lệ đóng góp}
+\begin{tabularx}{\linewidth}{p{4.2cm}Xp{2.4cm}}\toprule
+Thành viên -- MSSV & Công việc thực hiện & Tỉ lệ đóng góp\\\midrule
+\input{thanh_vien_bang}\\
+\bottomrule\end{tabularx}
+
+\textit{Ghi chú: tỉ lệ đóng góp dùng làm hệ số nhân điểm nhóm; cần thống nhất giữa các thành viên trước khi nộp.}
+
+\subsection*{Tài liệu tham khảo}
+\begin{enumerate}
+\item Đề bài \textit{Bài tập lớn môn học Học máy (MLAssignment\_VNv2.pdf)}, Khoa KH\&KT Máy tính, Trường ĐH Bách Khoa -- ĐHQG-HCM.
+\item Kaggle: \textit{E-commerce Customer Churn Analysis and Prediction} (\texttt{ankitverma2010}); \textit{Women's E-Commerce Clothing Reviews} (\texttt{nicapotato}); \textit{Fashion Product Images (Small)} (\texttt{paramaggarwal}).
+\item Scikit-learn: \textit{Pipeline and Composite Estimators}, \textit{Model Evaluation}. Hugging Face: \textit{DistilBERT}. PyTorch/Torchvision: \textit{ResNet}.
+\end{enumerate}
+
+\end{document}

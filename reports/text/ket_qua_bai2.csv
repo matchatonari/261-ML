@@ -1,0 +1,8 @@
+dac_trung,mo_hinh,accuracy,f1_score
+TF-IDF,Logistic Regression,0.882756,0.873129
+TF-IDF,LinearSVC,0.882535,0.878351
+TF-IDF,ComplementNB,0.854493,0.86427
+DistilBERT-Embed,Logistic Regression,0.893133,0.889136
+DistilBERT-Embed,LinearSVC,0.891146,0.888244
+DistilBERT-Embed,GaussianNB,0.767278,0.791083
+End-to-End Fine-Tuned DistilBERT,PyTorch Neural Net,0.915875,0.915975

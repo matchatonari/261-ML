@@ -1,0 +1,120 @@
+\section{Bài 1 -- Dữ liệu dạng bảng}\label{sec:bai1}
+
+\subsection{Bài toán, dữ liệu và mục tiêu}
+Bài toán phân loại nhị phân dự đoán khách hàng thương mại điện tử có rời bỏ nền tảng hay không (\texttt{Churn=1}: rời bỏ, \texttt{Churn=0}: ở lại). Mục tiêu là xây dựng một pipeline học máy truyền thống có thể cấu hình linh hoạt ở từng khâu (điền khuyết, chuẩn hóa, mã hóa danh mục, giảm chiều PCA và thuật toán phân loại), đồng thời mở rộng so sánh với mạng nơ-ron nhiều tầng (\texttt{MLP}) trên cùng quy trình đánh giá.
+
+Bộ dữ liệu \textit{E-commerce Customer Churn} công khai trên Kaggle\footnote{\url{https://www.kaggle.com/datasets/ankitverma2010/ecommerce-customer-churn-analysis-and-prediction}} gồm 5.630 dòng và 20 cột (mã định danh \texttt{CustomerID}, nhãn \texttt{Churn} và 18 biến đầu vào). Dữ liệu có sẵn 1.856 ô bị thiếu giá trị và 7 biến phân loại tự nhiên, đáp ứng đầy đủ các ràng buộc của đề bài.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{overview.png}
+\caption{Phân bố nhãn và tỷ lệ giá trị thiếu theo từng cột trên tập dữ liệu gốc.}
+\end{figure}
+
+\subsection{Làm sạch dữ liệu và thiết kế đánh giá}
+Trước khi chia tập, cột \texttt{CustomerID} được loại bỏ khỏi đầu vào để tránh mô hình học vẹt mã định danh. Các nhãn viết tắt đồng nghĩa trong dữ liệu gốc được chuẩn hóa thống nhất: \texttt{Phone} $\rightarrow$ \texttt{Mobile Phone}, \texttt{CC} $\rightarrow$ \texttt{Credit Card}, \texttt{COD} $\rightarrow$ \texttt{Cash on Delivery} và \texttt{Mobile} $\rightarrow$ \texttt{Mobile Phone}.
+
+Khi bỏ \texttt{CustomerID}, dữ liệu gốc có 556 dòng trùng lặp; sau khi đồng nhất tên danh mục, hệ thống loại bỏ 557 dòng trùng đầu vào (không có cặp dòng nào trùng đầu vào nhưng mâu thuẫn nhãn). Tập dữ liệu sạch còn 5.073 dòng, được chia phân tầng theo nhãn (\texttt{stratify}) theo tỷ lệ 80/20 (\texttt{seed=42}) thành 4.058 dòng \texttt{train} và 1.015 dòng \texttt{test}.
+
+Trên tập \texttt{train}, các cấu hình được đánh giá bằng Stratified 3-Fold Cross-Validation. Toàn bộ các bước học tham số (điền khuyết, chuẩn hóa, mã hóa One-Hot và PCA) đều nằm gọn trong \texttt{sklearn.pipeline.Pipeline} và chỉ \texttt{fit} trên phần huấn luyện của từng fold để ngăn chặn rò rỉ dữ liệu (\textit{data leakage}). Mô hình truyền thống có \texttt{CV F1} cao nhất được chọn trước khi đánh giá một lần duy nhất trên tập \texttt{test} cùng \texttt{MLP} và \texttt{Dummy}.
+
+\subsection{Phân tích khám phá dữ liệu (EDA)}
+Tỷ lệ khách hàng rời bỏ trên tập \texttt{train} là 16,58\% (mất cân bằng lớp xấp xỉ 1:5). Do đó, chỉ số \texttt{Accuracy} đơn lẻ dễ gây hiểu nhầm; bài làm chọn \texttt{F1-score} của lớp rời bỏ làm tiêu chí chính, kết hợp \texttt{Precision}, \texttt{Recall}, \texttt{ROC-AUC} và \texttt{Average Precision (AP)}.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.92\linewidth]{distributions.png}
+\caption{Phân phối của 11 biến số trên tập train. Nhiều biến đếm và khoảng cách có phân phối lệch phải.}
+\end{figure}
+
+Bảy biến số có giá trị thiếu gồm: \texttt{DaySinceLastOrder} (307), \texttt{OrderAmountHikeFromlastYear} (265), \texttt{Tenure} (264), \texttt{OrderCount} (258), \texttt{CouponUsed} (256), \texttt{HourSpendOnApp} (255) và \texttt{WarehouseToHome} (251). Thay vì xóa dòng bị thiếu, pipeline điền khuyết bằng trung vị (\texttt{median}) hoặc trung bình (\texttt{mean}) học từ tập huấn luyện, đồng thời bật \texttt{add\_indicator=True} để giữ lại dấu hiệu nhận biết ô từng bị khuyết. Các điểm vượt ngưỡng $1{,}5\,\mathrm{IQR}$ được giữ lại vì phản ánh hành vi tiêu dùng thực tế.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\linewidth]{categorical_churn.png}
+\caption{Tỷ lệ rời bỏ (\%) theo một số biến phân loại tiêu biểu trên tập train.}
+\end{figure}
+
+Nhóm từng khiếu nại (\texttt{Complain=1}) có tỷ lệ rời bỏ 31,84\% so với 10,65\% ở nhóm không khiếu nại; khách hàng độc thân (\texttt{Single}) rời bỏ 27,16\% so với 11,31\% ở nhóm đã kết hôn; nhóm mua điện thoại di động (\texttt{Mobile Phone}) và sống ở đô thị cấp 3 (\texttt{CityTier=3}) cũng rời bỏ nhiều hơn mặt bằng chung.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.80\linewidth]{correlation.png}
+\caption{Ma trận tương quan Pearson giữa các biến số trên tập train.}
+\end{figure}
+
+Ba cặp biến tương quan mạnh nhất là \texttt{CouponUsed} -- \texttt{OrderCount} ($r = 0{,}745$), \texttt{OrderCount} -- \texttt{DaySinceLastOrder} ($r = 0{,}510$) và \texttt{Tenure} -- \texttt{CashbackAmount} ($r = 0{,}474$). Với nhãn \texttt{Churn}, \texttt{Tenure} có tương quan âm rõ nhất ($r = -0{,}345$): khách hàng mới có nguy cơ rời bỏ cao hơn.
+
+\subsection{Thiết kế pipeline và cấu hình thí nghiệm}
+
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X}
+\toprule Thành phần & Thiết lập trong Pipeline\\\midrule
+Biến số (11 cột) & \texttt{SimpleImputer} (\texttt{median} hoặc \texttt{mean}, kèm \texttt{add\_indicator=True}) $\rightarrow$ \texttt{StandardScaler} hoặc \texttt{MinMaxScaler} với \texttt{feature\_range=(-1, 1)}.\\
+Biến phân loại (7 cột) & \texttt{SimpleImputer(strategy='most\_frequent')} $\rightarrow$ \texttt{OneHotEncoder(handle\_unknown='ignore')}.\\
+Giảm chiều (tùy chọn) & Giữ nguyên đặc trưng, hoặc \texttt{PCA} giữ lại 95\% và 90\% phương sai.\\
+Logistic Regression & \texttt{class\_weight='balanced'}, \texttt{max\_iter=2000}.\\
+SVM & Kernel \texttt{RBF}, $C \in \{1{,}0;\; 10{,}0\}$, \texttt{class\_weight='balanced'}.\\
+Random Forest & 200 cây, \texttt{min\_samples\_leaf=2}, \texttt{class\_weight='balanced'}.\\
+MLP (học sâu) & Hai tầng ẩn $(64, 32)$, ReLU, Adam (\texttt{lr=0.001}, \texttt{batch\_size=128}, \texttt{alpha=0.001}), tối đa 250 epoch.\\
+Dummy (baseline) & Luôn dự đoán lớp đa số.\\\bottomrule
+\end{tabularx}
+
+\subsection{Kết quả Cross-Validation}
+
+\begin{table}[H]\centering\small
+\caption{Kết quả Stratified 3-Fold Cross-Validation trên tập train (sắp xếp giảm dần theo CV F1).}
+\input{../tabular/latex/cross_validation}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.90\linewidth]{cv_comparison.png}
+\caption{So sánh điểm F1 trung bình và độ lệch chuẩn giữa 3 fold (trừ Dummy).}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Điền khuyết và chuẩn hóa:} \texttt{LR\_standard} (0,5977), \texttt{LR\_minmax} (0,5979) và \texttt{LR\_mean} (0,5974) gần như tương đương vì đã có cột chỉ báo thiếu hỗ trợ.
+\item \textbf{Tác động của PCA:} thêm PCA làm F1 giảm còn 0,5810 (\texttt{PCA95}) và 0,5573 (\texttt{PCA90}) do phép chiếu không giám sát ưu tiên phương sai hơn khả năng phân biệt lớp thiểu số.
+\item \textbf{Siêu tham số $C$ của SVM:} tăng $C$ từ 1,0 lên 10,0 đưa F1 từ 0,6556 lên 0,7467.
+\item \textbf{Mô hình cây:} \texttt{RandomForest} dẫn đầu với \texttt{CV F1} 0,7999 và \texttt{ROC-AUC} 0,9640, được chọn đại diện cho nhánh truyền thống.
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.82\linewidth]{mlp_loss.png}
+\caption{Đường cong hàm mất mát của mạng MLP (64, 32).}
+\end{figure}
+
+\subsection{Đánh giá trên tập test và giải thích mô hình}
+Với $TP, FP, FN$ tính cho lớp \texttt{Churn=1}: $\mathrm{Precision}=\frac{TP}{TP+FP}$, $\mathrm{Recall}=\frac{TP}{TP+FN}$, $F_1=\frac{2TP}{2TP+FP+FN}$.
+
+\begin{table}[H]\centering\small
+\caption{Kết quả trên 1.015 mẫu của tập test giữ riêng.}
+\input{../tabular/latex/test_results}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Các chỉ số mở rộng cho dữ liệu mất cân bằng trên tập test.}
+\input{../tabular/latex/test_extended}
+\end{table}
+
+\texttt{Dummy} đạt \texttt{Accuracy} 83,45\% nhưng \texttt{F1 = 0} (bỏ sót toàn bộ khách rời bỏ), minh họa lý do không dùng \texttt{Accuracy} làm thước đo chính. \texttt{RandomForest} tốt nhất với \texttt{F1 = 0,8807}, \texttt{Recall 92,26\%} và \texttt{ROC-AUC 0,9840}. \texttt{MLP\_64\_32} đạt \texttt{F1 = 0,8655} và \texttt{Precision 85,06\%}.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.46\linewidth]{confusion_RandomForest.png}\hfill
+\includegraphics[width=0.46\linewidth]{confusion_MLP_64_32.png}
+\caption{Ma trận nhầm lẫn trên tập test của RandomForest (trái) và MLP\_64\_32 (phải).}
+\end{figure}
+
+\subsection{Mức độ quan trọng của biến, giới hạn và hướng phát triển}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.88\linewidth]{feature_importance.png}
+\caption{Top 10 biến ảnh hưởng lớn nhất tới F1 của RandomForest trên tập test.}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption{Sáu biến có mức sụt giảm F1 trung bình lớn nhất khi hoán vị ngẫu nhiên trên tập test.}
+\input{../tabular/latex/importance_top}
+\end{table}
+
+Permutation Importance cho thấy \texttt{Tenure} (giảm 0,3651 điểm F1 khi xáo trộn) và \texttt{Complain} (giảm 0,1903) là hai yếu tố dự báo mạnh nhất, tiếp theo là \texttt{PreferedOrderCat}, \texttt{CityTier}, \texttt{NumberOfAddress} và \texttt{MaritalStatus}. Đây là mức đóng góp dự báo, không phải quan hệ nhân quả.
+
+\textbf{Giới hạn và hướng cải thiện:} kết quả đo trên một lần chia tập cố định, chưa có dấu thời gian để kiểm chứng trôi dạt khái niệm; có thể bổ sung tập validation để tinh chỉnh ngưỡng quyết định theo chi phí giữ chân khách hàng và thử hàm mất mát có trọng số lớp cho MLP.
+
+\subsection{Tái lập và sản phẩm nộp của Bài 1}
+Notebook \texttt{notebooks/01\_tabular.ipynb} tự clone mã nguồn công khai trên GitHub, cài \texttt{requirements-tabular.txt}, tải dữ liệu Kaggle và chạy được bằng \textit{Runtime $\rightarrow$ Run all} mà không cần gắn Google Drive. Biểu đồ, bảng CSV và mảng đặc trưng \texttt{.npy} được xuất tương ứng vào \texttt{reports/tabular/} và \texttt{features/tabular/}.

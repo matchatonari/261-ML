@@ -244,3 +244,16 @@ reports/tabular/latex/*.toc
 reports/tabular/latex/*.synctex.gz
 reports/tabular/latex/main.pdf
 Bai1_LaTeX.zip
+
+# Runtime (local)
+.opencode
+
+# Bao cao tong hop
+reports/final_latex/*.aux
+reports/final_latex/*.log
+reports/final_latex/*.out
+reports/final_latex/*.toc
+reports/final_latex/main.xdv
+reports/final_latex/main.fls
+reports/final_latex/main.fdb_latexmk
+

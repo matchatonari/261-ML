@@ -1,0 +1,10 @@
+\begin{tabularx}{\linewidth}{Xlr>{\raggedleft\arraybackslash}p{2.2cm}}\toprule
+Đặc trưng & Mô hình phân loại & Accuracy & F1-score\\\midrule
+\texttt{TF-IDF} & \texttt{Logistic Regression} & 0.8828 & 0.8731 \\
+\texttt{TF-IDF} & \texttt{LinearSVC} & 0.8825 & 0.8784 \\
+\texttt{TF-IDF} & \texttt{ComplementNB} & 0.8545 & 0.8643 \\
+\texttt{DistilBERT-Embed} & \texttt{Logistic Regression} & 0.8931 & 0.8891 \\
+\texttt{DistilBERT-Embed} & \texttt{LinearSVC} & 0.8911 & 0.8882 \\
+\texttt{DistilBERT-Embed} & \texttt{GaussianNB} & 0.7673 & 0.7911 \\
+\texttt{End-to-End Fine-Tuned DistilBERT} & \texttt{PyTorch Neural Net} & 0.9159 & \textbf{0.9160} \\
+\bottomrule\end{tabularx}
