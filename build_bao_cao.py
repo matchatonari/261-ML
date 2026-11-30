@@ -16,7 +16,6 @@ MEMBERS = [
     {
         "ten": "Hồ Gia Bảo",
         "mssv": "2352089",
-        "email": "bao.hogia2005@hcmut.edu.vn",
         "ty_le": None,  # điền số nguyên, ví dụ 34
         "viec": [
             "Bài 1 (dữ liệu bảng): EDA, thiết kế pipeline, 10 cấu hình thực nghiệm, báo cáo",
@@ -28,14 +27,12 @@ MEMBERS = [
     {
         "ten": "Lương Đức Huy",
         "mssv": "2352384",
-        "email": "",
         "ty_le": None,
         "viec": ["Bài 2 (văn bản): EDA, n-gram, phân tích Naive Bayes, viết báo cáo"],
     },
     {
         "ten": "Bùi Phan Khánh Duy",
         "mssv": "2352170",
-        "email": "",
         "ty_le": None,
         "viec": ["Bài 3 (ảnh): EDA ảnh, trích đặc trưng ResNet18, fine-tune, viết báo cáo"],
     },
@@ -51,12 +48,10 @@ def co_ti_le(members) -> bool:
 
 
 def write_latex(folder, members) -> None:
-    # Danh sách gọn (dùng trong phần phân công / DOCX nếu cần)
+    # Danh sách gọn (dùng trong phần phân công nếu cần)
     ngans = []
     for m in members:
         line = f"{esc(m['ten'])}\\ -- MSSV: {m['mssv']}"
-        if m.get("email"):
-            line += f"\\ -- \\href{{mailto:{m['email']}}}{{{esc(m['email'])}}}"
         if m["ty_le"]:
             line += f" ({m['ty_le']}\\%)"
         ngans.append(line)
