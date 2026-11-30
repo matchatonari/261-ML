@@ -10,10 +10,8 @@
 | STT | Họ và tên | MSSV | Email | Phụ trách |
 |---|---|---|---|---|
 | 1 | Hồ Gia Bảo | 2352089 | bao.hogia2005@hcmut.edu.vn | Bài 1 — dữ liệu dạng bảng |
-| 2 | Lương Đức Huy | 2352384 | 2352384@hcmut.edu.vn | Bài 2 — dữ liệu văn bản |
-| 3 | Bùi Phan Khánh Duy | 2352170 | 2352170@hcmut.edu.vn | Bài 3 — dữ liệu ảnh |
-
-> Email của 2 thành viên đang dùng địa chỉ email trường theo MSSV; cập nhật lại nếu nhóm dùng email khác.
+| 2 | Lương Đức Huy | 2352384 | huy.luong2352384@hcmut.edu.vn | Bài 2 — dữ liệu văn bản |
+| 3 | Bùi Phan Khánh Duy | 2352170 | duy.buiphankhanh@hcmut.edu.vn | Bài 3 — dữ liệu ảnh |
 
 ## Mục tiêu của bài tập lớn
 
