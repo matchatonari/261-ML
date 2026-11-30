@@ -360,8 +360,11 @@ def build(members, output: Path) -> None:
         for m in members
     ]
     _add_table(doc, ["Thành viên – MSSV", "Công việc thực hiện", "Đóng góp"], rows, [4.5, 9, 2.5])
-    total = sum(m["ty_le"] or 0 for m in members)
-    _para(doc, f"Tổng tỉ lệ đóng góp: {total}%.")
+    _para(
+        doc,
+        "Ghi chú: mỗi thành viên đảm nhận độc lập một bài và hoàn thành 100% phần việc của mình. "
+        "Nhóm không có minh chứng hoạt động nhóm nên không tính 5% tiêu chí làm việc nhóm.",
+    )
 
     # ------------------------------------------------------------- tham khảo
     _heading(doc, "8. Tài liệu tham khảo")

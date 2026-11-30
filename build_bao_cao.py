@@ -16,7 +16,7 @@ MEMBERS = [
     {
         "ten": "Hồ Gia Bảo",
         "mssv": "2352089",
-        "ty_le": 34,  # điền số nguyên, tổng nhóm = 100
+        "ty_le": 100,  # mỗi thành viên hoàn thành 100% phần việc độc lập
         "viec": [
             "Bài 1 (dữ liệu bảng): EDA, thiết kế pipeline, 10 cấu hình thực nghiệm, báo cáo",
             "Bài 2 (văn bản): xây dựng text_pipeline.py, chuyển notebook sang Colab Run all",
@@ -27,13 +27,13 @@ MEMBERS = [
     {
         "ten": "Lương Đức Huy",
         "mssv": "2352384",
-        "ty_le": 33,
+        "ty_le": 100,
         "viec": ["Bài 2 (văn bản): EDA, n-gram, phân tích Naive Bayes, viết báo cáo"],
     },
     {
         "ten": "Bùi Phan Khánh Duy",
         "mssv": "2352170",
-        "ty_le": 33,
+        "ty_le": 100,
         "viec": ["Bài 3 (ảnh): EDA ảnh, trích đặc trưng ResNet18, fine-tune, viết báo cáo"],
     },
 ]

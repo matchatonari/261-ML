@@ -13,7 +13,7 @@ Thư mục này chứa **một báo cáo duy nhất cho cả 3 bài**, bám theo
 
 ## Cập nhật nội dung
 
-1. **Sửa thông tin thành viên** trong `build_bao_cao.py` (danh sách `MEMBERS`: họ tên, MSSV, email, tỉ lệ đóng góp). Bảng phân công và bìa sẽ tự sinh lại.
+1. **Sửa thông tin thành viên** trong `build_bao_cao.py` (danh sách `MEMBERS`: họ tên, MSSV, tỉ lệ đóng góp). Bảng phân công và bìa sẽ tự sinh lại.
 2. Chạy:
    ```sh
    uv run --with python-docx python build_bao_cao.py     # .tex phân công + DOCX
@@ -26,7 +26,7 @@ Thư mục này chứa **một báo cáo duy nhất cho cả 3 bài**, bám theo
 
 ## Lưu ý trước khi nộp
 
-- **Điền tỉ lệ đóng góp** cho từng thành viên (hiện đang là chỗ trống "(cần điền)") — đây là mục bắt buộc theo mục 6–7 của đề.
-- **Bảng Bài 3** đang để trống vì kết quả cũ trên Kaggle chưa được chạy lại theo pipeline Colab; chạy `notebooks/03_image.ipynb` (Runtime → Run all) rồi chạy `python build_bai3_tables.py` để bảng tự điền.
-- **Minh chứng làm việc nhóm (5%)**: bổ sung ảnh/video họp nhóm hoặc biên bản thảo luận vào thư mục `docs/` (ví dụ `docs/minh_chung_nhom/`) trước khi nộp.
+- **Tỉ lệ đóng góp:** mỗi thành viên đảm nhận độc lập một bài và hoàn thành 100% phần việc của mình (đã điền trong `build_bao_cao.py`).
+- **Bảng Bài 3:** kết quả thực nghiệm nằm trong `reports/image/`; nếu cần bảng so sánh tự động, chạy `python build_bai3_tables.py` từ CSV của lần chạy notebook.
+- **Minh chứng làm việc nhóm (5%):** nhóm làm việc độc lập, không có minh chứng họp nhóm nên không tính 5% tiêu chí này.
 - Kiểm tra lại link GitHub `https://github.com/matchatonari/261-ML` phải ở chế độ **Public** thì giảng viên mới mở được (mục 5 yêu cầu chia sẻ link).
