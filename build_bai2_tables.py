@@ -1,6 +1,6 @@
 """Sinh bảng so sánh kết quả Bài 2 (văn bản) cho báo cáo.
 
-Nguồn: docs/results.md (các bảng kết quả đã chạy) -> reports/text/ket_qua_bai2.csv/.tex
+Nguồn: kết quả thực nghiệm Bài 2 -> reports/text/ket_qua_bai2.csv/.tex
 
 Chạy:  python build_bai2_tables.py
 """

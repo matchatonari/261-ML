@@ -109,7 +109,7 @@ Cả hai loại đặc trưng được lưu thành \texttt{.npy} (\texttt{featur
 \subsection{Kết quả và nhận xét}
 
 \begin{table}[H]\centering\small
-\caption{Kết quả phân loại Bài 2 (nguồn: \texttt{docs/results.md}).}
+\caption{Kết quả phân loại Bài 2.}
 \label{tab:bai2}
 \input{../text/ket_qua_bai2}
 \end{table}
@@ -118,7 +118,7 @@ Cả hai loại đặc trưng được lưu thành \texttt{.npy} (\texttt{featur
 \item \textbf{Đặc trưng học sâu vượt trội:} DistilBERT + Logistic Regression đạt F1 0,8891 so với 0,8731 của TF-IDF, vì biểu diễn ngữ cảnh giữ được sắc thái phủ định.
 \item \textbf{Fine-tune đầu cuối cao nhất:} DistilBERT fine-tune toàn bộ đạt Accuracy 0,9159 và F1 0,9160.
 \item \textbf{Naive Bayes nhạy với biểu diễn:} ComplementNB đạt F1 0,8643 trên TF-IDF, GaussianNB chỉ 0,7911 trên vector DistilBERT.
-\item \textbf{Lemmatization sâu làm giảm chất lượng Naive Bayes:} các dạng từ bị gộp làm mất ``bằng chứng xác suất độc lập'' (chi tiết ở \texttt{docs/results.md}).
+\item \textbf{Lemmatization sâu làm giảm chất lượng Naive Bayes:} các dạng từ bị gộp làm mất ``bằng chứng xác suất độc lập''.
 \end{itemize}
 
 \begin{figure}[H]\centering
@@ -281,6 +281,11 @@ Bài 3 (ảnh) & ResNet18 features + SVM/RF / fine-tune ResNet18 & xem Bảng~\r
 \item \textbf{Bảng số liệu báo cáo:} \texttt{python build\_bai2\_tables.py}, \texttt{python build\_bai3\_tables.py}.
 \end{itemize}
 
+\subsection*{Kho mã nguồn}
+Toàn bộ mã nguồn, notebook Colab và báo cáo được công bố công khai tại
+\url{https://github.com/matchatonari/261-ML}. README của kho mã nguồn có thông tin môn học, giảng viên hướng dẫn,
+danh sách thành viên, mục tiêu, hướng dẫn chạy notebook, cấu trúc thư mục và liên kết tới báo cáo PDF.
+
 \subsection*{Phân công công việc và tỉ lệ đóng góp}
 \begin{tabularx}{\linewidth}{p{4.2cm}Xp{2.4cm}}\toprule
 Thành viên -- MSSV & Công việc thực hiện & Tỉ lệ đóng góp\\\midrule
@@ -292,6 +297,7 @@ Thành viên -- MSSV & Công việc thực hiện & Tỉ lệ đóng góp\\\midr
 \item Đề bài \textit{Bài tập lớn môn học Học máy (MLAssignment\_VNv2.pdf)}, Khoa KH\&KT Máy tính, Trường ĐH Bách Khoa -- ĐHQG-HCM.
 \item Kaggle: \textit{E-commerce Customer Churn Analysis and Prediction} (\texttt{ankitverma2010}); \textit{Women's E-Commerce Clothing Reviews} (\texttt{nicapotato}); \textit{Fashion Product Images (Small)} (\texttt{paramaggarwal}).
 \item Scikit-learn: \textit{Pipeline and Composite Estimators}, \textit{Model Evaluation}. Hugging Face: \textit{DistilBERT}. PyTorch/Torchvision: \textit{ResNet}.
+\item Kho mã nguồn dự án: \url{https://github.com/matchatonari/261-ML}.
 \end{enumerate}
 
 \end{document}
