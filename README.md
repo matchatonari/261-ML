@@ -4,7 +4,7 @@
 **Học kỳ I, năm học 2026–2027**  
 **Khoa Khoa học và Kỹ thuật Máy tính — Trường Đại học Bách Khoa, ĐHQG-HCM**
 
-- **Giảng viên hướng dẫn (GVHD):** Trương Vĩnh Lân
+- **Giảng viên hướng dẫn (GVHD):** TS. Trương Vĩnh Lân
 - **Nhóm thực hiện:** Nhóm 10
 
 | STT | Họ và tên | MSSV | Email | Phụ trách |

@@ -120,7 +120,7 @@ def build(members, output: Path) -> None:
     )
     doc.add_paragraph()
     _center(doc, "THỰC HIỆN: NHÓM 10 – HK261", size=12, bold=True)
-    _center(doc, "GVHD: Trương Vĩnh Lân", size=12, bold=True)
+    _center(doc, "GVHD: TS. Trương Vĩnh Lân", size=12, bold=True)
     doc.add_paragraph()
 
     rows = [[str(i), m["ten"], m["mssv"]] for i, m in enumerate(members, 1)]
