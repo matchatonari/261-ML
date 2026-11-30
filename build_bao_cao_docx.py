@@ -364,7 +364,6 @@ def build(members, output: Path) -> None:
     # ------------------------------------------------------------- tham khảo
     _heading(doc, "8. Tài liệu tham khảo")
     for item in [
-        "Đề bài Bài tập lớn môn học Học máy (MLAssignment_VNv2.pdf), Khoa KH&KT Máy tính, Trường ĐH Bách Khoa – ĐHQG-HCM.",
         "Kaggle: E-commerce Customer Churn Analysis and Prediction (ankitverma2010).",
         "Kaggle: Women's E-Commerce Clothing Reviews (nicapotato).",
         "Kaggle: Fashion Product Images (Small) (paramaggarwal).",
