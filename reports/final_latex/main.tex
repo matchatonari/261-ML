@@ -14,6 +14,7 @@
 \fi
 \usepackage[margin=2.4cm]{geometry}
 \usepackage{graphicx,booktabs,tabularx,array,amsmath,float,xcolor}
+\usepackage{tikz}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black}
 \usepackage{fancyhdr}
@@ -27,7 +28,7 @@
 \renewcommand{\figurename}{Hình}\renewcommand{\tablename}{Bảng}
 \renewcommand{\contentsname}{Mục lục}
 \renewcommand{\arraystretch}{1.2}
-\graphicspath{{../tabular/latex/images/}{../image/}{../../reports/}}
+\graphicspath{{images/}{../tabular/latex/images/}{../image/}{../../reports/}}
 \IfFileExists{../image/ket_qua_bai3.tex}{\newcommand{\baiHinhCo}{1}}{\newcommand{\baiHinhCo}{0}}
 \IfFileExists{../image/image_experiment_summary.png}{\newcommand{\baiHinhTomtatCo}{1}}{\newcommand{\baiHinhTomtatCo}{0}}
 \IfFileExists{../image/eda_image_analysis.png}{\newcommand{\baiHinhEdaCo}{1}}{\newcommand{\baiHinhEdaCo}{0}}
@@ -37,28 +38,34 @@
 \begin{document}
 \hypersetup{pageanchor=false}
 \begin{titlepage}
+\thispagestyle{empty}
+\noindent\fbox{\begin{minipage}[t][0.93\textheight][s]{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
 \centering
-{\large ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\par}
-{\large TRƯỜNG ĐẠI HỌC BÁCH KHOA\par}
-{Khoa Khoa học và Kỹ thuật Máy tính\par}
-\vspace{2cm}
-{\LARGE\bfseries BÁO CÁO BÀI TẬP LỚN\par}
+\vspace*{0.45cm}
+{\large\bfseries ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH\par}
+{\large\bfseries TRƯỜNG ĐẠI HỌC BÁCH KHOA\par}
+{\large\bfseries KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH\par}
 \vspace{0.5cm}
-{\Large Môn học: \MonHoc\par}
-{\HocKy\par}
-\vspace{1.2cm}
-{\Large\bfseries Dữ liệu dạng bảng -- Văn bản -- Ảnh\par}
-\vspace{0.4cm}
-{\large Pipeline học máy truyền thống có cấu hình linh hoạt, so sánh với học sâu\par}
-\vspace{1.5cm}
-
-\begin{tabularx}{0.95\textwidth}{lX}
-GVHD: & \GiangVien\\
-Nhóm: & \TenNhom\\
-Thành viên: & \input{thanh_vien_ngan}\\
-\end{tabularx}
+\includegraphics[width=3.1cm]{bk_logo.png}\par
+\vspace{0.45cm}
+{\Large\bfseries BÁO CÁO BÀI TẬP LỚN\par}
+\vspace{0.3cm}
+{\large\bfseries
+XÂY DỰNG PIPELINE HỌC MÁY TRUYỀN THỐNG \\
+VÀ HỌC SÂU CHO DỮ LIỆU BẢNG, VĂN BẢN \\
+VÀ HÌNH ẢNH\par}
+\vspace{0.25cm}
+{\normalsize\itshape
+E-commerce Customer Churn $\cdot$ Women's E-Commerce Reviews $\cdot$ Fashion Product Images\par}
+\vspace{0.5cm}
+{\bfseries THỰC HIỆN: \TenNhom\ -- \Lop\par}
+{\bfseries GVHD: \GiangVien\par}
+\vspace{0.3cm}
+{\renewcommand{\arraystretch}{1.12}\input{thanh_vien_bia}\par}
 \vfill
-{Thành phố Hồ Chí Minh, tháng 11 năm 2026\par}
+{\bfseries \ThangNam\par}
+\vspace*{0.3cm}
+\end{minipage}}
 \end{titlepage}
 \hypersetup{pageanchor=true}
 
@@ -121,29 +128,120 @@ Cả hai loại đặc trưng được lưu thành \texttt{.npy} (\texttt{featur
 
 \clearpage
 \section{Bài 3 -- Dữ liệu ảnh}\label{sec:bai3}
-\subsection{Bài toán và dữ liệu}
-Bộ dữ liệu công khai \textit{Fashion Product Images (Small)}\footnote{\url{https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small}} gồm ảnh sản phẩm thời trang kèm \texttt{styles.csv}. Nhóm chọn 10 nhãn \texttt{articleType} phổ biến nhất và chia \texttt{train/val/test} theo 70/15/15 có phân tầng.
-
-\subsection{Pipeline}
+\subsection{Bài toán, bối cảnh và mục tiêu}
+Bài toán tự động nhận diện và phân loại sản phẩm thời trang từ ảnh chụp trên bộ dữ liệu công khai
+\textit{Fashion Product Images (Small)}\footnote{\url{https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small}}.
+Trong thương mại điện tử, việc gán nhãn danh mục sản phẩm từ ảnh giúp giảm chi phí nhập liệu thủ công, tăng độ chính xác của tìm kiếm và hệ thống gợi ý.
+Mục tiêu của Bài 3 là xây dựng quy trình xử lý ảnh chuẩn hóa, có thể tái lập, và so sánh toàn diện hai hướng tiếp cận:
 \begin{enumerate}
-\item \textbf{EDA bắt buộc:} số ảnh hợp lệ so với metadata, kích thước, tỉ lệ khung hình, số kênh màu, ảnh hỏng, phân phối nhãn.
-\item \textbf{Trích đặc trưng hiện đại:} ResNet18 pre-trained, bỏ lớp \texttt{fc} để lấy vector 512 chiều, resize 224$\times$224, chuẩn hóa ImageNet; lưu \texttt{.npy} trong \texttt{features/image/}.
-\item \textbf{Phân loại truyền thống:} Logistic Regression, Random Forest (200 cây), SVM (RBF) trên vector ResNet18, chuẩn hóa trong \texttt{Pipeline}.
-\item \textbf{Học sâu:} fine-tune ResNet18 với augmentation, CrossEntropy, AdamW, ReduceLROnPlateau.
+\item \textbf{Học máy truyền thống + trích đặc trưng:} dùng ResNet18 tiền huấn luyện trên ImageNet như bộ trích vector cố định (đóng băng trọng số), sau đó huấn luyện Logistic Regression, Random Forest và SVM.
+\item \textbf{Học sâu tinh chỉnh toàn bộ:} mở khóa và cập nhật toàn bộ tham số ResNet18 trên miền dữ liệu thời trang.
 \end{enumerate}
+Tiêu chí so sánh gồm: độ chính xác trên tập validation/test, Macro F1 (công bằng với lớp thiểu số), Weighted F1, thời gian huấn luyện và tốc độ suy luận.
 
-\subsection{Kết quả}
+\subsection{Khám phá và tiền xử lý dữ liệu (EDA \& Preprocessing)}
+\subsubsection{Kiểm tra chất lượng dữ liệu gốc}
+Quá trình EDA đọc tệp siêu dữ liệu \texttt{styles.csv} và đối chiếu trực tiếp với các tệp ảnh lưu trữ. Các chỉ số kỹ thuật thu được:
+\begin{itemize}
+\item Tổng số bản ghi trong \texttt{styles.csv}: 44.424 dòng thông tin sản phẩm.
+\item Dữ liệu thiếu/lỗi: 5 bản ghi có mã định danh nhưng thiếu tệp ảnh tương ứng; 0 ảnh hỏng định dạng hoặc không giải mã được.
+\item Số ảnh hợp lệ sẵn sàng xử lý: 44.419 ảnh.
+\item Kích thước và tỉ lệ khung hình: 44.396 ảnh (xấp xỉ 99,95\%) có kích thước chuẩn $60 \times 80$ px (tỉ lệ 0,75); số rất nhỏ có kích thước ngoại lai như $53 \times 80$ px (10 ảnh) hoặc $60 \times 60$ px (5 ảnh).
+\item Hệ màu: 43.988 ảnh RGB (3 kênh) và 431 ảnh grayscale (mode \texttt{L}).
+\end{itemize}
+
+\subsubsection{Lọc nhãn và phân chia tập dữ liệu}
+Bộ dữ liệu gốc có hàng trăm danh mục con với phân phối đuôi dài (long-tail). Để bảo đảm tính ổn định thống kê và tập trung đánh giá trên các nhóm sản phẩm chủ đạo, nhóm lọc \textbf{Top 10 lớp \texttt{articleType} phổ biến nhất}, thu được 25.465 mẫu ảnh. Bảng~\ref{tab:phanbo-nhan} thống kê phân bố các lớp.
+
+\begin{table}[H]\centering\small
+\caption{Thống kê phân bố số lượng mẫu của Top 10 lớp sản phẩm thời trang (\texttt{articleType}).}
+\label{tab:phanbo-nhan}
+\input{../image/bang_phan_bo_nhan}
+\end{table}
+
+Để ngăn rò rỉ dữ liệu và giữ phân phối lớp đồng nhất giữa các tập, dữ liệu được chia theo \textbf{Stratified Split} tỉ lệ 70\%/15\%/15\%:
+tập huấn luyện 17.825 ảnh (70,0\%), tập validation 3.820 ảnh (15,0\%) và tập test độc lập 3.820 ảnh (15,0\%).
+
+\subsubsection{Chiến lược chuẩn hóa đầu vào}
+Quy trình tiền xử lý ảnh được thiết kế đồng nhất cho cả hai hướng tiếp cận, tương thích với ResNet18:
+\begin{enumerate}
+\item \textbf{Đồng bộ không gian màu:} toàn bộ 25.465 ảnh (kể cả 431 ảnh grayscale) được chuyển sang RGB 3 kênh.
+\item \textbf{Resize:} nội suy về kích thước chuẩn $224 \times 224$ px.
+\item \textbf{Chuẩn hóa:} đưa giá trị điểm ảnh về $[0,1]$ rồi chuẩn hóa theo kỳ vọng và độ lệch chuẩn của ImageNet:
+$\mu = [0{,}485;\,0{,}456;\,0{,}406]$, $\sigma = [0{,}229;\,0{,}224;\,0{,}225]$.
+\end{enumerate}
+Với tập huấn luyện của nhánh học sâu, notebook bổ sung augmentation: lật ngang ngẫu nhiên ($p=0{,}5$), xoay nhẹ $\pm 10^\circ$, thay đổi độ sáng/tương phản nhẹ.
+
+\subsection{Thiết kế thực nghiệm và phương pháp huấn luyện}
+Toàn bộ thực nghiệm dùng hạt giống cố định \texttt{SEED = 42} để bảo đảm khả năng tái lập.
+
+\subsubsection{Nhóm 1 -- Học máy truyền thống trên đặc trưng ResNet18}
+Mạng học sâu đóng vai trò bộ biến đổi phi tuyến, ánh xạ ảnh thô sang vector đặc trưng cô đọng:
+\begin{itemize}
+\item \textbf{Trích xuất embedding:} ResNet18 tiền huấn luyện ImageNet, thay lớp \texttt{fc} bằng \texttt{nn.Identity()}, đưa về \texttt{eval()}; mỗi ảnh $3 \times 224 \times 224$ được nén thành vector 512 chiều. Trích xuất toàn bộ 25.465 ảnh mất khoảng 106,1 giây trên GPU.
+\item \textbf{Phân loại cổ điển:} vector 512 chiều được chuẩn hóa bằng \texttt{StandardScaler} rồi huấn luyện:
+\begin{enumerate}
+\item \textbf{Logistic Regression:} đa lớp, \texttt{max\_iter = 1000}, $C = 1{,}0$.
+\item \textbf{Random Forest:} 200 cây quyết định độc lập.
+\item \textbf{SVM:} kernel RBF phi tuyến, tham số phạt biên mềm $C = 2{,}0$.
+\end{enumerate}
+\end{itemize}
+
+\subsubsection{Nhóm 2 -- Tinh chỉnh học sâu đầu cuối (End-to-End Fine-tuning)}
+Thay vì giữ cố định bộ trích đặc trưng từ miền ảnh tự nhiên, ResNet18 được thay lớp đầu ra bằng một tầng tuyến tính mới cho 10 lớp sản phẩm, sau đó cập nhật toàn bộ trọng số trong 8 epoch (Dropout 0,3; AdamW; \texttt{ReduceLROnPlateau}). Diễn biến hội tụ ghi nhận:
+\begin{itemize}
+\item \textbf{Epoch 1:} Train Loss 0,3164 (Acc 88,57\%), Val Loss 0,2641 (Acc 89,76\%) -- mô hình thích nghi nhanh với miền dữ liệu mới.
+\item \textbf{Epoch 4:} Train Loss 0,1227 (Acc 95,34\%), Val Loss 0,1471 (Acc 94,37\%).
+\item \textbf{Epoch 7 (đỉnh validation):} Train Loss 0,0857 (Acc 96,76\%), Val Loss 0,1438 (Acc 95,18\%) -- cân bằng tốt nhất giữa học và tổng quát hóa.
+\item \textbf{Epoch 8:} Train Loss 0,0776 (Acc 97,00\%) nhưng Val Loss tăng lên 0,1649 (Acc 93,87\%) -- dấu hiệu quá khớp; bộ trọng số tại Epoch 7 được chọn làm mô hình tối ưu.
+\end{itemize}
+
+\subsection{Kết quả thực nghiệm và đánh giá so sánh}
+Bảng~\ref{tab:bai3-thamchieu} tổng hợp kết quả lần chạy của thành viên phụ trách Bài 3 (GPU Kaggle), dùng đồng thời Val Accuracy, Test Accuracy, Macro F1, Weighted F1, thời gian huấn luyện và suy luận trên 3.820 ảnh test.
+
+\begin{table}[H]\centering\small
+\caption{Bảng tổng hợp hiệu năng phân loại và chi phí tính toán (kết quả tham chiếu từ lần chạy của thành viên phụ trách Bài 3).}
+\label{tab:bai3-thamchieu}
+\input{../image/bang_ket_qua_thamchieu}
+\end{table}
+
+\emph{Ghi chú về thời gian:} với nhóm truyền thống, Train Time là thời gian khớp mô hình trên ma trận đặc trưng đã trích xuất; nếu tính từ ảnh thô cần cộng thêm 106,1 giây trích đặc trưng ban đầu.
+
 \IfFileExists{../image/ket_qua_bai3.tex}{%
 \begin{table}[H]\centering\small
-\caption{So sánh mô hình truyền thống trên đặc trưng ResNet18 và ResNet18 fine-tune.}
+\caption{Bảng so sánh sinh tự động từ lần chạy lại notebook \texttt{03\_image.ipynb} trên Colab.}
 \label{tab:bai3}
 \input{../image/ket_qua_bai3}
 \end{table}%
 }{%
-Bảng so sánh được sinh tự động bởi \texttt{python build\_bai3\_tables.py} từ
-\texttt{reports/image/image\_model\_comparison.csv} (notebook \texttt{03\_image.ipynb} ghi ra khi chạy xong);
-bản báo cáo này chưa nhúng số liệu để tránh ghi số liệu chưa được chạy lại.%
+\emph{Bảng so sánh tự động sẽ được bổ sung sau khi chạy lại \texttt{notebooks/03\_image.ipynb} và
+\texttt{python build\_bai3\_tables.py} (nguồn: \texttt{reports/image/image\_model\_comparison.csv}).}%
 }
+
+\subsection{Phân tích và nhận xét chuyên sâu}
+\subsubsection{Hiệu quả của đặc trưng học sâu kết hợp học máy cổ điển}
+Chỉ với vector 512 chiều từ ResNet18 đóng băng trọng số, cả ba mô hình truyền thống đều đạt Test Accuracy rất cao (89,76\%--93,09\%). Điều này khẳng định sức mạnh biểu diễn của trọng số tiền huấn luyện ImageNet: các đặc trưng thị giác cấp trung và cấp cao (đường viền, kết cấu vải, hình khối tổng thể) có khả năng chuyển giao tốt sang miền thời trang mà không cần huấn luyện lại mạng nơ-ron.
+
+\subsubsection{So sánh nội bộ nhóm học máy truyền thống}
+\begin{itemize}
+\item \textbf{Ưu thế của SVM (RBF):} SVM dẫn đầu với Test Accuracy 93,09\% và Macro F1 0,9277, cao hơn Logistic Regression 2,49 điểm và Random Forest 3,33 điểm. Nguyên nhân là vector CNN phân bố trên đa tạp phi tuyến phức tạp; phép chiếu RBF vào không gian chiều cao hơn giúp tìm siêu phẳng phân tách biên lớn tối ưu giữa các danh mục có hình dáng tương đồng.
+\item \textbf{Đánh đổi tốc độ suy luận:} chi phí dự đoán của SVM tỉ lệ với số vector hỗ trợ. Trên 3.820 ảnh test, SVM mất 12,556 giây, chậm khoảng 738 lần so với Logistic Regression (0,017 giây).
+\item \textbf{Tính thực dụng của Logistic Regression:} Accuracy 90,60\%, huấn luyện 13,78 giây và suy luận gần như tức thời -- lựa chọn cân bằng cho hệ thống cần phản hồi thời gian thực hoặc tài nguyên hạn chế.
+\end{itemize}
+
+\subsubsection{Tác động của tinh chỉnh toàn bộ mạng}
+Khi mở khóa toàn bộ ResNet18, các bộ lọc tích chập tầng sâu được điều chỉnh theo chi tiết đặc thù của quần áo và phụ kiện (cổ áo, tay áo, quai túi, gọng kính, mặt đồng hồ). Nhờ đó Val Accuracy tăng từ 93,09\% (SVM) lên 95,18\%, tức cải thiện 2,09 điểm phần trăm, tương đương giảm gần 30\% tỉ lệ lỗi phân loại còn lại. Tuy nhiên chi phí rất lớn: 8 epoch mất 1.137 giây (khoảng 19 phút trên GPU), cao gấp 9,14 lần tổng thời gian trích đặc trưng và huấn luyện SVM (106,1 + 18,29 giây).
+
+\subsubsection{Ảnh hưởng của mất cân bằng dữ liệu}
+Trong 10 lớp, \texttt{Tshirts} chiếm nhiều nhất 27,75\% (7.066 mẫu), gấp 6,59 lần lớp ít nhất \texttt{Sunglasses} 4,21\% (1.073 mẫu). Dù chênh lệch đáng kể, Macro F1 vẫn bám sát Test Accuracy (SVM: 0,9277 so với 0,9309, lệch 0,0032), chứng tỏ mô hình không bị thiên lệch quá mức về lớp đa số và vẫn nhận diện tốt các lớp thiểu số.
+
+\subsection{Kết luận và hướng phát triển}
+Thực nghiệm chứng minh hiệu quả rõ rệt của học chuyển giao (transfer learning) trong phân loại ảnh sản phẩm thời trang. Tùy ràng buộc nghiệp vụ và hạ tầng:
+\begin{itemize}
+\item \textbf{Ưu tiên độ chính xác tối đa:} Fine-tuned ResNet18 (trọng số tại Epoch 7) là phương án tốt nhất với Val Accuracy 95,18\%.
+\item \textbf{Ưu tiên tốc độ và suy luận thời gian thực:} ResNet18 + Logistic Regression (90,60\%, suy luận 0,017 giây) hoặc ResNet18 + SVM (93,09\%, tổng thời gian xây dựng hơn 2 phút) là lựa chọn gọn nhẹ, hiệu quả.
+\end{itemize}
+Hướng phát triển: (1) hoàn thiện đánh giá trên tập test cho mô hình fine-tune và đo thời gian suy luận; (2) phân tích lỗi bằng ma trận nhầm lẫn và \texttt{classification\_report} từng lớp để nhận diện các cặp dễ nhầm (Tshirts/Shirts/Tops/Kurtas, Casual Shoes/Sports Shoes); (3) bổ sung early stopping và Cosine Annealing, đồng thời tiếp tục tăng cường dữ liệu để khắc phục quá khớp từ Epoch 8.
 
 \IfFileExists{../image/eda_image_analysis.png}{%
 \begin{figure}[H]\centering
@@ -165,7 +263,7 @@ bản báo cáo này chưa nhúng số liệu để tránh ghi số liệu chưa
 Bài & Mô hình truyền thống / học sâu & Chỉ số chính\\\midrule
 Bài 1 (bảng) & RandomForest / MLP (64, 32) & F1 0,8807 / 0,8655\\
 Bài 2 (văn bản) & TF-IDF + LinearSVC / fine-tune DistilBERT & F1 0,8784 / 0,9160\\
-Bài 3 (ảnh) & ResNet18 features + SVM/RF / fine-tune ResNet18 & xem Bảng~\ref{tab:bai3}\\
+Bài 3 (ảnh) & ResNet18 features + SVM/RF / fine-tune ResNet18 & xem Bảng~\ref{tab:bai3-thamchieu}\\
 \bottomrule\end{tabularx}
 \end{table}
 

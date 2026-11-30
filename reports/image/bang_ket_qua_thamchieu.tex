@@ -1,0 +1,7 @@
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}Xrrrrrr}\toprule
+Nhóm phương pháp & Mô hình & Val Acc & Test Acc & Macro F1 & Weighted F1 & Train (s) & Infer (s) \\\midrule
+Học máy truyền thống (ResNet18-Embed) & Logistic Regression & 0,9060 & 0,9060 & 0,9034 & 0,9061 & 13,78 & 0,017 \\
+Học máy truyền thống (ResNet18-Embed) & Random Forest (200 cây) & 0,8984 & 0,8976 & 0,8921 & 0,8940 & 44,39 & 0,087 \\
+Học máy truyền thống (ResNet18-Embed) & SVM (RBF Kernel) & \textbf{0,9309} & \textbf{0,9309} & \textbf{0,9277} & \textbf{0,9303} & 18,29 & 12,556 \\
+Học sâu (End-to-End) & Fine-tuned ResNet18 (8 epoch, tốt nhất tại Epoch 7) & 0,9518 & chờ đánh giá & -- & -- & 1.137,00 & -- \\
+\bottomrule\end{tabularx}
