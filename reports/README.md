@@ -28,5 +28,4 @@ Thư mục này chứa **một báo cáo duy nhất cho cả 3 bài**, bám theo
 
 - **Tỉ lệ đóng góp:** mỗi thành viên đảm nhận độc lập một bài và hoàn thành 100% phần việc của mình (đã điền trong `build_bao_cao.py`).
 - **Bảng Bài 3:** kết quả thực nghiệm nằm trong `reports/image/`; nếu cần bảng so sánh tự động, chạy `python build_bai3_tables.py` từ CSV của lần chạy notebook.
-- **Minh chứng làm việc nhóm (5%):** nhóm làm việc độc lập, không có minh chứng họp nhóm nên không tính 5% tiêu chí này.
 - Kiểm tra lại link GitHub `https://github.com/matchatonari/261-ML` phải ở chế độ **Public** thì giảng viên mới mở được (mục 5 yêu cầu chia sẻ link).
